@@ -12,17 +12,17 @@
   - [ ] Verify `tests/track_repository.test.ts` passes (Green Phase)
 - [x] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md) [77b0678]
 
-## Phase 2: Caller Migration & Wrapper Deletion (TDD)
-- [~] Task: Migrate CLI subcommands in src/cli/index.ts to TrackRepository
+## Phase 2: Caller Migration & Wrapper Deletion (TDD) [checkpoint: 75d5466]
+- [x] Task: Migrate CLI subcommands in src/cli/index.ts to TrackRepository [75d5466]
   - [ ] Update `track finish`, `track checkpoint`, and `track advance` to invoke `TrackRepository` methods
   - [ ] Verify CLI tests pass
-- [ ] Task: Migrate MCP handlers in src/mcp/index.ts to TrackRepository
+- [x] Task: Migrate MCP handlers in src/mcp/index.ts to TrackRepository [75d5466]
   - [ ] Update `conductor_track_finish`, `conductor_track_checkpoint`, and `conductor_track_advance` handlers
   - [ ] Verify MCP tests pass
-- [ ] Task: Delete src/core/git_notes.ts and remove stale imports
+- [x] Task: Delete src/core/git_notes.ts and remove stale imports [75d5466]
   - [ ] Remove `src/core/git_notes.ts`
   - [ ] Update any references across tests and core modules
-- [ ] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md) [75d5466]
 
 ## Phase 3: Integration & Handshake Verification
 - [ ] Task: Run full test suite (bun test) across all tests
@@ -30,6 +30,11 @@
 - [ ] Task: Audit workspace handshake integrity via conductor_verify
   - [ ] Execute `conductor_verify` and confirm zero broken tracks, ghost commits, or missing links
 - [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+
+
+
+
+
 
 
 
