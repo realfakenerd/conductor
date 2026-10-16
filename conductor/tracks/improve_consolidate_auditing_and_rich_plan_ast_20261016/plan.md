@@ -10,16 +10,16 @@
   - [ ] Verify `tests/plan_document.test.ts` passes (Green Phase)
 - [x] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md) [e1dda85]
 
-## Phase 2: Unified Auditor Subsystem (TDD)
-- [ ] Task: Unit tests for unified Auditor (handshake, ghost commit reconciliation via AST, review audit)
+## Phase 2: Unified Auditor Subsystem (TDD) [checkpoint: 4c68a47]
+- [x] Task: Unit tests for unified Auditor (handshake, ghost commit reconciliation via AST, review audit) [4c68a47]
   - [ ] Create `tests/auditor.test.ts` covering `auditWorkspace`, ghost commit detection using `PlanDocument`, and `auditTrackReview`
   - [ ] Verify tests fail before implementation (Red Phase)
-- [ ] Task: Implement Auditor in src/core/auditor.ts
+- [x] Task: Implement Auditor in src/core/auditor.ts [4c68a47]
   - [ ] Implement `Auditor` with `auditWorkspace`, `auditTrackParity`, and `auditTrackReview`
   - [ ] Reconcile ghost commits via `PlanDocument` AST rather than duplicate line regexes
   - [ ] Update `IntegrityAuditor` and `ReviewAuditor` to delegate to `Auditor`
   - [ ] Verify `tests/auditor.test.ts` passes (Green Phase)
-- [ ] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md) [4c68a47]
 
 ## Phase 3: Caller Migration & Full Verification
 - [ ] Task: Migrate CLI and MCP callers to Auditor
@@ -31,6 +31,11 @@
 - [ ] Task: Audit workspace handshake integrity via conductor_verify
   - [ ] Execute `conductor_verify` and confirm zero broken tracks, ghost commits, or missing links
 - [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+
+
+
+
+
 
 
 
