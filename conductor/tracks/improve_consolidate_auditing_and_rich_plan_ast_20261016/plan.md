@@ -21,16 +21,21 @@
   - [ ] Verify `tests/auditor.test.ts` passes (Green Phase)
 - [x] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md) [4c68a47]
 
-## Phase 3: Caller Migration & Full Verification
-- [ ] Task: Migrate CLI and MCP callers to Auditor
+## Phase 3: Caller Migration & Full Verification [checkpoint: 9ee96eb]
+- [x] Task: Migrate CLI and MCP callers to Auditor [9ee96eb]
   - [ ] Update `conductor_verify` and `conductor_review_verify` in `src/mcp/index.ts`
   - [ ] Update CLI `verify` and `review check` in `src/cli/index.ts`
   - [ ] Ensure `tests/cli.test.ts` and `tests/mcp_server.test.ts` pass
-- [ ] Task: Run full test suite (bun test) across all tests
+- [x] Task: Run full test suite (bun test) across all tests [9ee96eb]
   - [ ] Execute `bun test` and ensure zero failures
-- [ ] Task: Audit workspace handshake integrity via conductor_verify
+- [x] Task: Audit workspace handshake integrity via conductor_verify [9ee96eb]
   - [ ] Execute `conductor_verify` and confirm zero broken tracks, ghost commits, or missing links
-- [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md) [9ee96eb]
+
+
+
+
+
 
 
 
