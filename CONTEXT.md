@@ -2,8 +2,13 @@
 
 ## Glossary
 
-### Conductor Engine
-The centralized execution module (`scripts/conductor_engine.py`) responsible for deterministic state operations: auditing setup resumption, scaffolding tracks, advancing task checkboxes (`[ ]` -> `[~]` -> `[x]`), attaching git notes, and validating handshake integrity.
+### Conductor Engine Facade
+The unified in-process application service (`src/core/engine.ts`) coordinating repositories, auditors, skill subsystems, and lifecycle operations into a single cohesive interface, reducing CLI (`src/cli/index.ts`) and MCP (`src/mcp/index.ts`) to thin protocol serialization adapters.
+_Avoid_: "Monolith script", "CLI helper".
+
+### Deep Track Lifecycle Seam
+The cohesive domain operations (`finishTask`, `checkpointPhase`, `advanceTask`) fully encapsulated inside `TrackRepository`, pairing `PlanDocument` AST updates with Git Notes attachments in atomic transactions without external caller orchestration.
+_Avoid_: "Multi-step caller loop", "manual note adder".
 
 ### Track
 A bounded, trackable unit of software work (feature, bug fix, chore, or MVP bootstrap) composed of a specification (`spec.md`), an actionable implementation plan (`plan.md`), metadata (`metadata.json`), and an index handshake (`index.md`).

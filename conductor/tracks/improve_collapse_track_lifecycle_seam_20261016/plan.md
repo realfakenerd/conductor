@@ -1,0 +1,32 @@
+# Implementation Plan: Collapse Split Track Lifecycle & Seam Operations into TrackRepository
+
+## Phase 1: Deep Track Lifecycle Operations in TrackRepository (TDD)
+- [ ] Task: Unit tests for deep TrackRepository lifecycle operations (finishTask, checkpointPhase, advanceTask)
+  - [ ] Write tests in `tests/track_repository.test.ts` verifying `finishTask` atomically updates `plan.md` and attaches Git Note
+  - [ ] Write tests verifying `checkpointPhase` updates phase checkpoint header in `plan.md` and attaches Git Note
+  - [ ] Write tests verifying `advanceTask` advances task status and handles invalid tracks gracefully
+  - [ ] Verify tests fail (Red Phase)
+- [ ] Task: Implement deep lifecycle operations in src/core/track_repository.ts
+  - [ ] Absorb Git Notes attachment logic into `TrackRepository`
+  - [ ] Implement `finishTask`, `checkpointPhase`, and `advanceTask` methods encapsulating `PlanDocument`
+  - [ ] Verify `tests/track_repository.test.ts` passes (Green Phase)
+- [ ] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 2: Caller Migration & Wrapper Deletion (TDD)
+- [ ] Task: Migrate CLI subcommands in src/cli/index.ts to TrackRepository
+  - [ ] Update `track finish`, `track checkpoint`, and `track advance` to invoke `TrackRepository` methods
+  - [ ] Verify CLI tests pass
+- [ ] Task: Migrate MCP handlers in src/mcp/index.ts to TrackRepository
+  - [ ] Update `conductor_track_finish`, `conductor_track_checkpoint`, and `conductor_track_advance` handlers
+  - [ ] Verify MCP tests pass
+- [ ] Task: Delete src/core/git_notes.ts and remove stale imports
+  - [ ] Remove `src/core/git_notes.ts`
+  - [ ] Update any references across tests and core modules
+- [ ] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 3: Integration & Handshake Verification
+- [ ] Task: Run full test suite (bun test) across all tests
+  - [ ] Execute `bun test` and ensure zero failures
+- [ ] Task: Audit workspace handshake integrity via conductor_verify
+  - [ ] Execute `conductor_verify` and confirm zero broken tracks, ghost commits, or missing links
+- [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)

@@ -1,0 +1,8 @@
+{
+  "track_id": "improve_collapse_track_lifecycle_seam_20261016",
+  "type": "refactor",
+  "status": "in_progress",
+  "created_at": "2026-10-16T19:23:53.854Z",
+  "updated_at": "2026-10-16T19:26:04.020Z",
+  "description": "Collapse Split Track Lifecycle & Seam Operations into TrackRepository"
+}
