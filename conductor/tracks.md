@@ -83,3 +83,7 @@
 ---
 - [x] **Track: Collapse Split Track Lifecycle & Seam Operations into TrackRepository**
   *Link: [./tracks/improve_collapse_track_lifecycle_seam_20261016/index.md](./tracks/improve_collapse_track_lifecycle_seam_20261016/index.md)*
+
+---
+- [~] **Track: Consolidate Split Verification Seams and Rich Plan AST**
+  *Link: [./tracks/improve_consolidate_auditing_and_rich_plan_ast_20261016/index.md](./tracks/improve_consolidate_auditing_and_rich_plan_ast_20261016/index.md)*
