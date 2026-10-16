@@ -65,4 +65,32 @@ describe("PlanDocument Unit Tests", () => {
     expect(doc.rawContent).toContain("## Phase 1: Setup [checkpoint: abcdef1]");
     expect(doc.rawContent).toContain("- [x] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md) [abcdef1]");
   });
+
+  it("should extract and retain task commit SHA in TaskSummary", () => {
+    const raw = [
+      "# Implementation Plan: Commit SHA",
+      "",
+      "## Phase 1: Core",
+      "- [x] Task: Task with short SHA [1234567]",
+      "- [x] Task: Task with full SHA [abcdef0123456789abcdef0123456789abcdef01]",
+      "- [~] Task: In progress task without SHA",
+      "- [ ] Task: Pending task [skills: auth]",
+    ].join("\n");
+
+    const doc = new PlanDocument(raw);
+    const summary = doc.summary();
+
+    expect(summary.tasks[0].task).toBe("Task with short SHA");
+    expect(summary.tasks[0].sha).toBe("1234567");
+
+    expect(summary.tasks[1].task).toBe("Task with full SHA");
+    expect(summary.tasks[1].sha).toBe("abcdef0123456789abcdef0123456789abcdef01");
+
+    expect(summary.tasks[2].task).toBe("In progress task without SHA");
+    expect(summary.tasks[2].sha).toBeNull();
+
+    expect(summary.tasks[3].task).toBe("Pending task");
+    expect(summary.tasks[3].sha).toBeNull();
+  });
 });
+
