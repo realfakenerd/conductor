@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import {
   EngineError,
   type TrackInfo,
@@ -285,5 +286,87 @@ export class TrackRepository {
 
   resetTrack(trackId: string) {
     return this.transitionTrack(trackId, "new", " ");
+  }
+
+  getPlan(trackId: string): PlanDocument {
+    const planPath = join(this.tracksDir, trackId, "plan.md");
+    if (!existsSync(planPath)) {
+      throw new EngineError(`Plan file not found for track '${trackId}': ${planPath}`);
+    }
+    return PlanDocument.fromFile(planPath);
+  }
+
+  advanceTask(
+    trackId: string,
+    taskName: string,
+    status: "pending" | "in_progress" | "done" | "complete" | "completed",
+    sha?: string | null
+  ): boolean {
+    const doc = this.getPlan(trackId);
+    const normalizedStatus = status === "completed" ? "complete" : status;
+    const updated = doc.advance(taskName, normalizedStatus, sha || null);
+    doc.save();
+    return updated;
+  }
+
+  finishTask(
+    trackId: string,
+    taskName: string,
+    commitSha: string,
+    notePayload?: { summary?: string; files?: string | null }
+  ): { updated: boolean; noteAttached: boolean } {
+    let noteContent = `Task: ${taskName}\nSummary: ${notePayload?.summary || ""}`;
+    if (notePayload?.files) {
+      noteContent += `\nFiles: ${notePayload.files}`;
+    }
+
+    let noteAttached = false;
+    try {
+      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteContent, commitSha], {
+        cwd: this.rootDir,
+        encoding: "utf-8",
+      });
+      noteAttached = res.status === 0;
+    } catch {
+      noteAttached = false;
+    }
+
+    const doc = this.getPlan(trackId);
+    const updated = doc.advance(taskName, "done", commitSha);
+    doc.save();
+
+    return { updated, noteAttached };
+  }
+
+  checkpointPhase(
+    trackId: string,
+    phaseName: string,
+    checkpointSha: string,
+    notePayload?: { summary?: string | null; reportFile?: string | null; report?: string | null }
+  ): { updated: boolean; noteAttached: boolean } {
+    let noteBody = `Phase Checkpoint: ${phaseName}`;
+    const reportPath = notePayload?.reportFile || notePayload?.report;
+    if (reportPath && existsSync(reportPath)) {
+      noteBody += `\n\n${readFileSync(reportPath, "utf-8")}`;
+    } else if (notePayload?.summary) {
+      noteBody += `\n\nVerification Summary:\n${notePayload.summary}`;
+    }
+
+    let noteAttached = false;
+    try {
+      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteBody, checkpointSha], {
+        cwd: this.rootDir,
+        encoding: "utf-8",
+      });
+      noteAttached = res.status === 0;
+    } catch {
+      noteAttached = false;
+    }
+
+    const doc = this.getPlan(trackId);
+    const updated = doc.checkpoint(phaseName, checkpointSha);
+    doc.save();
+
+    return { updated, noteAttached };
   }
 }

@@ -82,6 +82,91 @@ describe("TypeScript Engine Core", () => {
       const specific = repo.getStatus("t_active");
       expect(specific.active_track?.track_id).toBe("t_active");
     });
+
+    it("should advance tasks non-destructively and update plan.md", () => {
+      const root = mkdtempSync(join(tmpdir(), "cond-repo-advance-test-"));
+      const repo = new TrackRepository(root);
+      repo.initTrack("t_adv", "feature", "Advance Track");
+
+      const planContent = [
+        "# Implementation Plan: Advance",
+        "",
+        "## Phase 1: Core",
+        "- [ ] Task: Task 1",
+        "- [ ] Task: Task 2",
+      ].join("\n");
+      writeFileSync(join(root, "conductor", "tracks", "t_adv", "plan.md"), planContent);
+
+      // Advance task 1 to in_progress
+      const resProg = repo.advanceTask("t_adv", "Task 1", "in_progress");
+      expect(resProg).toBe(true);
+
+      const planAfterProg = readFileSync(join(root, "conductor", "tracks", "t_adv", "plan.md"), "utf-8");
+      expect(planAfterProg).toContain("- [~] Task: Task 1");
+
+      // Advance task 1 to done with sha
+      const resDone = repo.advanceTask("t_adv", "Task 1", "completed", "1234567890ab");
+      expect(resDone).toBe(true);
+
+      const planAfterDone = readFileSync(join(root, "conductor", "tracks", "t_adv", "plan.md"), "utf-8");
+      expect(planAfterDone).toContain("- [x] Task: Task 1 [1234567]");
+
+      // Advance nonexistent track returns false or throws gracefully
+      expect(() => repo.advanceTask("nonexistent_track", "Task 1", "in_progress")).toThrow();
+    });
+
+    it("should atomically finish task: attach git note, update task to [x] [sha], and save plan", () => {
+      const root = mkdtempSync(join(tmpdir(), "cond-repo-finish-test-"));
+      const repo = new TrackRepository(root);
+      repo.initTrack("t_finish", "feature", "Finish Track");
+
+      const planContent = [
+        "# Implementation Plan: Finish",
+        "",
+        "## Phase 1: Core",
+        "- [~] Task: Implement feature",
+        "- [ ] Task: Verification",
+      ].join("\n");
+      writeFileSync(join(root, "conductor", "tracks", "t_finish", "plan.md"), planContent);
+
+      const res = repo.finishTask("t_finish", "Implement feature", "deadbeefcafe1234", {
+        summary: "Implemented the core feature",
+        files: "src/core/feature.ts",
+      });
+
+      expect(res.updated).toBe(true);
+      // noteAttached might be false if root isn't a git repo with commit, but method shouldn't throw
+      expect(typeof res.noteAttached).toBe("boolean");
+
+      const planAfterFinish = readFileSync(join(root, "conductor", "tracks", "t_finish", "plan.md"), "utf-8");
+      expect(planAfterFinish).toContain("- [x] Task: Implement feature [deadbee]");
+    });
+
+    it("should atomically checkpoint phase: attach phase git note, update checkpoint header, and save plan", () => {
+      const root = mkdtempSync(join(tmpdir(), "cond-repo-checkpoint-test-"));
+      const repo = new TrackRepository(root);
+      repo.initTrack("t_check", "feature", "Checkpoint Track");
+
+      const planContent = [
+        "# Implementation Plan: Checkpoint",
+        "",
+        "## Phase 1: Core",
+        "- [x] Task: Done task [abc1234]",
+        "- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)",
+      ].join("\n");
+      writeFileSync(join(root, "conductor", "tracks", "t_check", "plan.md"), planContent);
+
+      const res = repo.checkpointPhase("t_check", "Phase 1: Core", "cafebabe12345678", {
+        summary: "Phase 1 all verified and green",
+      });
+
+      expect(res.updated).toBe(true);
+      expect(typeof res.noteAttached).toBe("boolean");
+
+      const planAfterCheckpoint = readFileSync(join(root, "conductor", "tracks", "t_check", "plan.md"), "utf-8");
+      expect(planAfterCheckpoint).toContain("## Phase 1: Core [checkpoint: cafebab]");
+      expect(planAfterCheckpoint).toContain("- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [cafebab]");
+    });
   });
 
   describe("PlanDocument", () => {
