@@ -1,0 +1,33 @@
+# Implementation Plan: Consolidate Split Verification Seams and Rich Plan AST
+
+## Phase 1: Rich PlanDocument AST (TDD)
+- [ ] Task: Unit tests for task commit SHA extraction in PlanDocument.summary()
+  - [ ] Add tests in `tests/plan_document.test.ts` verifying `[sha]` is captured in `TaskSummary.sha`
+  - [ ] Verify tests fail before implementation (Red Phase)
+- [ ] Task: Implement task commit SHA retention in types.ts and plan_document.ts
+  - [ ] Add `sha?: string | null` to `TaskSummary` in `src/core/types.ts`
+  - [ ] Update `PlanDocument.summary()` to extract SHA and attach to each `TaskSummary`
+  - [ ] Verify `tests/plan_document.test.ts` passes (Green Phase)
+- [ ] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 2: Unified Auditor Subsystem (TDD)
+- [ ] Task: Unit tests for unified Auditor (handshake, ghost commit reconciliation via AST, review audit)
+  - [ ] Create `tests/auditor.test.ts` covering `auditWorkspace`, ghost commit detection using `PlanDocument`, and `auditTrackReview`
+  - [ ] Verify tests fail before implementation (Red Phase)
+- [ ] Task: Implement Auditor in src/core/auditor.ts
+  - [ ] Implement `Auditor` with `auditWorkspace`, `auditTrackParity`, and `auditTrackReview`
+  - [ ] Reconcile ghost commits via `PlanDocument` AST rather than duplicate line regexes
+  - [ ] Update `IntegrityAuditor` and `ReviewAuditor` to delegate to `Auditor`
+  - [ ] Verify `tests/auditor.test.ts` passes (Green Phase)
+- [ ] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 3: Caller Migration & Full Verification
+- [ ] Task: Migrate CLI and MCP callers to Auditor
+  - [ ] Update `conductor_verify` and `conductor_review_verify` in `src/mcp/index.ts`
+  - [ ] Update CLI `verify` and `review check` in `src/cli/index.ts`
+  - [ ] Ensure `tests/cli.test.ts` and `tests/mcp_server.test.ts` pass
+- [ ] Task: Run full test suite (bun test) across all tests
+  - [ ] Execute `bun test` and ensure zero failures
+- [ ] Task: Audit workspace handshake integrity via conductor_verify
+  - [ ] Execute `conductor_verify` and confirm zero broken tracks, ghost commits, or missing links
+- [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)

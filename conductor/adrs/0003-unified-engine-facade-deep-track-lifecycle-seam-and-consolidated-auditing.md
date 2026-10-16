@@ -22,3 +22,4 @@ Chosen option with rationale.
 
 ## Linked Tracks
 - improve_collapse_track_lifecycle_seam_20261016
+- improve_consolidate_auditing_and_rich_plan_ast_20261016
