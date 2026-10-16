@@ -2,12 +2,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { TrackRepository } from "../core/track_repository.ts";
-import { IntegrityAuditor } from "../core/integrity_auditor.ts";
+import { Auditor } from "../core/auditor.ts";
 import { determineResumption } from "../core/resume.ts";
 import { installPreCommitGuard, uninstallPreCommitGuard, checkPreCommitGuard } from "../core/guard.ts";
 import { createTrackWorktree, listTrackWorktrees, removeTrackWorktree } from "../core/worktree.ts";
 import { resolveMcpResource, listMcpResources } from "../core/mcp_resources.ts";
-import { ReviewAuditor } from "../core/review_auditor.ts";
 import { AdrRepository } from "../core/adr_repository.ts";
 import { AgentAdapter } from "../core/agent_adapter.ts";
 import { SkillScanner } from "../core/skill_scanner.ts";
@@ -57,8 +56,8 @@ export async function runCli(argv: string[]) {
 
   if (command === "verify") {
     const fast = Boolean(flags["fast"]);
-    const auditor = new IntegrityAuditor(rootDir);
-    const res = auditor.audit(fast);
+    const auditor = new Auditor(rootDir);
+    const res = auditor.auditWorkspace(fast);
     console.log(JSON.stringify(res, null, 2));
     return;
   }
@@ -333,8 +332,8 @@ export async function runCli(argv: string[]) {
       const trackId = (flags["track"] as string) || null;
       const skipTests = Boolean(flags["skip-tests"]);
       const testCmd = (flags["test-command"] as string) || undefined;
-      const auditor = new ReviewAuditor(rootDir);
-      const res = auditor.audit(trackId, { skipTests, testCommand: testCmd });
+      const auditor = new Auditor(rootDir);
+      const res = auditor.auditTrackReview(trackId, { skipTests, testCommand: testCmd });
       if (jsonMode) {
         console.log(JSON.stringify(res, null, 2));
       } else {
