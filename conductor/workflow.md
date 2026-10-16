@@ -98,6 +98,60 @@ To prevent prompt bloat and context dilution, agent capabilities and skills are 
    `- [ ] Task: <task_name> [skills: <skill_a>, <skill_b>]`
 3. **Just-In-Time Subagent Injection:** When delegating task execution to `conductor-worker`, the orchestrator executes `bun run conductor skill inject <skill_name> --agent conductor-worker` or injects the target skill's `SKILL.md` directly into the worker's prompt payload. Non-targeted tasks run with a clean, minimal worker prompt.
 
+### Subagent Scope & Delegation Invariants
+
+When the host environment supports subagent dispatch (`invoke_subagent`), the orchestrator MUST delegate specialized lifecycle phases to dedicated subagents to prevent context pollution:
+
+1. **Planning (`conductor-new-track`):** Delegate requirement interrogation via Grill with Docs, living documentation analysis, ADR drafting, and red-green plan generation to `conductor-planner`.
+2. **Implementation (`conductor-implement`):** Delegate individual TDD tasks strictly to `conductor-worker`. Each task executes in an isolated Git worktree (`conductor worktree create`) following the Red-Green-Refactor cycle. The worker commits code, attaches Git Notes, and calls `conductor_track_finish` before returning a concise receipt to the orchestrator.
+3. **Code Review (`conductor-review`):** Delegate multi-axis quality and spec compliance review to `conductor-reviewer` to ensure objective assessment free of self-review bias.
+4. **Discovery & Architecture Improvement (`conductor-discover`, `conductor-improve`):** Delegate repository seam exploration, friction analysis, Value-Effort scoring, and HTML report generation to `conductor-explorer`.
+
+*Fallback:* Only when `invoke_subagent` is strictly unavailable may the orchestrator perform planning, implementation, or review inline.
+
+### Worktree Isolation & Sandboxing
+
+To eliminate unstaged contamination and parallel branch conflicts, all worker executions leverage Git worktrees:
+
+1. **Provisioning:** Create an isolated worktree branch for the active track or task:
+   ```bash
+   bun run conductor worktree create <track_id>
+   ```
+2. **Sandbox Execution:** Subagent `conductor-worker` performs edits, runs tests, and commits strictly within `.conductor/worktrees/<track_id>`.
+3. **Reconciliation & Teardown:** Upon successful verification and task completion, changes are synchronized to the target branch and the worktree is cleaned up:
+   ```bash
+   bun run conductor worktree remove <track_id>
+   ```
+
+### Pre-Commit Guard Enforcement
+
+Conductor enforces a strict pre-commit verification gate to guarantee repository and track integrity before any commit or push:
+
+1. **Automated Guard Check:**
+   ```bash
+   bun run conductor guard check
+   ```
+2. **Invariant Checks:**
+   - **Plan Integrity:** No uncompleted tasks left in indeterminate states (`[~]`).
+   - **Track Parity:** Every completed task must have a recorded commit SHA and Git Note receipt.
+   - **Index Handshake:** All referenced context documents, ADRs, and style guides must resolve without broken relative links.
+3. **Pre-Commit Hook Integration:** Projects should configure `.git/hooks/pre-commit` or husky to run `bun run conductor guard check` to block invalid commits.
+
+### Architecture Decision Records (ADRs) & Invariant Linkage
+
+Architectural decisions must be formalized and traceable:
+
+1. **ADR Invariant:** Any significant structural shift, runtime adoption, or protocol change requires an ADR in `conductor/adrs/`.
+2. **Initialization:**
+   ```bash
+   bun run conductor adr init "<Decision Title>"
+   ```
+3. **Track Association:** Link relevant ADRs to track plans during planning or implementation:
+   ```bash
+   bun run conductor adr link <track_id> <adr_number>
+   ```
+4. **Living Documentation Handshake:** ADRs are indexed in `conductor/adrs/index.md` and cross-referenced in `conductor/index.md`.
+
 ### Task Correction & Plan Amendment Workflows
 
 
