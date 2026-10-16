@@ -11,11 +11,10 @@ import {
 import { z } from "zod";
 import { listMcpResources, resolveMcpResource, listMcpPrompts, getMcpPrompt } from "../core/mcp_resources.ts";
 import { TrackRepository } from "../core/track_repository.ts";
-import { IntegrityAuditor } from "../core/integrity_auditor.ts";
+import { Auditor } from "../core/auditor.ts";
 import { determineResumption } from "../core/resume.ts";
 import { checkPreCommitGuard, installPreCommitGuard, uninstallPreCommitGuard } from "../core/guard.ts";
 import { createTrackWorktree, listTrackWorktrees, removeTrackWorktree } from "../core/worktree.ts";
-import { ReviewAuditor } from "../core/review_auditor.ts";
 import { AdrRepository } from "../core/adr_repository.ts";
 import { AgentAdapter } from "../core/agent_adapter.ts";
 import { SkillScanner } from "../core/skill_scanner.ts";
@@ -361,8 +360,8 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
 
     try {
       if (name === "conductor_verify") {
-        const auditor = new IntegrityAuditor(rootDir);
-        const res = auditor.audit(Boolean(a.fast));
+        const auditor = new Auditor(rootDir);
+        const res = auditor.auditWorkspace(Boolean(a.fast));
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
@@ -505,8 +504,8 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_review_verify") {
-        const auditor = new ReviewAuditor(rootDir);
-        const res = auditor.audit(a.track_id || null, {
+        const auditor = new Auditor(rootDir);
+        const res = auditor.auditTrackReview(a.track_id || null, {
           skipTests: Boolean(a.skip_tests),
           testCommand: a.test_command || undefined,
         });

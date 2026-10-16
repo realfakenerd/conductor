@@ -51,6 +51,9 @@ export class PlanDocument {
             .filter(Boolean);
         }
 
+        const shaMatch = /\[([a-f0-9]{7,40})\]/i.exec(taskDesc);
+        const sha = shaMatch ? shaMatch[1] : null;
+
         // Clean task description of [skills: ...] and commit sha [1234567]
         taskDesc = taskDesc
           .replace(/\[skills?:\s*[^\]]+\]/gi, "")
@@ -62,6 +65,7 @@ export class PlanDocument {
           task: taskDesc,
           status,
           skills,
+          sha,
         });
       }
     }

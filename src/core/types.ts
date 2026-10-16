@@ -37,7 +37,9 @@ export interface TaskSummary {
   task: string;
   status: "complete" | "in_progress" | "pending";
   skills?: string[];
+  sha?: string | null;
 }
+
 
 
 export interface PlanSummary {
