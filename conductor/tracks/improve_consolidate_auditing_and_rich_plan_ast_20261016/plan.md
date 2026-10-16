@@ -1,14 +1,14 @@
 # Implementation Plan: Consolidate Split Verification Seams and Rich Plan AST
 
-## Phase 1: Rich PlanDocument AST (TDD)
-- [ ] Task: Unit tests for task commit SHA extraction in PlanDocument.summary()
+## Phase 1: Rich PlanDocument AST (TDD) [checkpoint: e1dda85]
+- [x] Task: Unit tests for task commit SHA extraction in PlanDocument.summary() [e1dda85]
   - [ ] Add tests in `tests/plan_document.test.ts` verifying `[sha]` is captured in `TaskSummary.sha`
   - [ ] Verify tests fail before implementation (Red Phase)
-- [ ] Task: Implement task commit SHA retention in types.ts and plan_document.ts
+- [x] Task: Implement task commit SHA retention in types.ts and plan_document.ts [e1dda85]
   - [ ] Add `sha?: string | null` to `TaskSummary` in `src/core/types.ts`
   - [ ] Update `PlanDocument.summary()` to extract SHA and attach to each `TaskSummary`
   - [ ] Verify `tests/plan_document.test.ts` passes (Green Phase)
-- [ ] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md) [e1dda85]
 
 ## Phase 2: Unified Auditor Subsystem (TDD)
 - [ ] Task: Unit tests for unified Auditor (handshake, ghost commit reconciliation via AST, review audit)
@@ -31,3 +31,8 @@
 - [ ] Task: Audit workspace handshake integrity via conductor_verify
   - [ ] Execute `conductor_verify` and confirm zero broken tracks, ghost commits, or missing links
 - [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+
+
+
+
+
