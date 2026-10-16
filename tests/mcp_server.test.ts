@@ -106,6 +106,53 @@ describe("Conductor MCP Server", () => {
     const guardContent = JSON.parse(guardResult.content[0].text);
     expect(guardContent.valid).toBe(true);
 
+    // 5b. Call conductor_track_advance, finish, checkpoint
+    writeFileSync(
+      join(conductorDir, "tracks", "mcp_track", "plan.md"),
+      "# Plan\n\n## Phase 1: Setup\n- [ ] Task: Test task\n"
+    );
+
+    const advanceRes = (await client.callTool({
+      name: "conductor_track_advance",
+      arguments: {
+        track_id: "mcp_track",
+        task: "Test task",
+        status: "in_progress",
+      },
+    })) as any;
+    expect(advanceRes.isError).toBeFalsy();
+    const advanceContent = JSON.parse(advanceRes.content[0].text);
+    expect(advanceContent.updated).toBe(true);
+    expect(advanceContent.status).toBe("in_progress");
+
+    const finishRes = (await client.callTool({
+      name: "conductor_track_finish",
+      arguments: {
+        track_id: "mcp_track",
+        task: "Test task",
+        sha: "fedcba654321",
+        summary: "Task finished via MCP",
+      },
+    })) as any;
+    expect(finishRes.isError).toBeFalsy();
+    const finishContent = JSON.parse(finishRes.content[0].text);
+    expect(finishContent.status).toBe("done");
+    expect(finishContent.updated).toBe(true);
+
+    const checkpointRes = (await client.callTool({
+      name: "conductor_track_checkpoint",
+      arguments: {
+        track_id: "mcp_track",
+        phase: "Phase 1: Setup",
+        sha: "654321fedcba",
+        summary: "Phase checkpointed via MCP",
+      },
+    })) as any;
+    expect(checkpointRes.isError).toBeFalsy();
+    const checkpointContent = JSON.parse(checkpointRes.content[0].text);
+    expect(checkpointContent.status).toBe("checkpointed");
+    expect(checkpointContent.updated).toBe(true);
+
     // Write a minimal plan to test review verify
     writeFileSync(join(conductorDir, "tracks", "mcp_track", "plan.md"), "# Plan\n- [ ] Task: Test task\n");
 

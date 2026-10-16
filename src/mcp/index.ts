@@ -11,10 +11,8 @@ import {
 import { z } from "zod";
 import { listMcpResources, resolveMcpResource, listMcpPrompts, getMcpPrompt } from "../core/mcp_resources.ts";
 import { TrackRepository } from "../core/track_repository.ts";
-import { PlanDocument } from "../core/plan_document.ts";
 import { IntegrityAuditor } from "../core/integrity_auditor.ts";
 import { determineResumption } from "../core/resume.ts";
-import { attachGitNote, attachPhaseCheckpointNote } from "../core/git_notes.ts";
 import { checkPreCommitGuard, installPreCommitGuard, uninstallPreCommitGuard } from "../core/guard.ts";
 import { createTrackWorktree, listTrackWorktrees, removeTrackWorktree } from "../core/worktree.ts";
 import { ReviewAuditor } from "../core/review_auditor.ts";
@@ -416,10 +414,8 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_track_advance") {
-        const planPath = join(rootDir, "conductor", "tracks", a.track_id, "plan.md");
-        const doc = PlanDocument.fromFile(planPath);
-        const updated = doc.advance(a.task, a.status, a.sha || null);
-        doc.save();
+        const repo = new TrackRepository(rootDir);
+        const updated = repo.advanceTask(a.track_id, a.task, a.status, a.sha || null);
         return {
           content: [
             {
@@ -435,11 +431,11 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_track_finish") {
-        const noteOk = attachGitNote(a.sha, a.task, a.summary, a.files || null, rootDir);
-        const planPath = join(rootDir, "conductor", "tracks", a.track_id, "plan.md");
-        const doc = PlanDocument.fromFile(planPath);
-        const updated = doc.advance(a.task, "done", a.sha);
-        doc.save();
+        const repo = new TrackRepository(rootDir);
+        const res = repo.finishTask(a.track_id, a.task, a.sha, {
+          summary: a.summary,
+          files: a.files || null,
+        });
         return {
           content: [
             {
@@ -450,8 +446,8 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
                   task_name: a.task,
                   sha: a.sha,
                   status: "done",
-                  note_attached: noteOk,
-                  updated,
+                  note_attached: res.noteAttached,
+                  updated: res.updated,
                 },
                 null,
                 2
@@ -462,11 +458,11 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_track_checkpoint") {
-        const noteOk = attachPhaseCheckpointNote(a.sha, a.phase, a.report || null, a.summary || null, rootDir);
-        const planPath = join(rootDir, "conductor", "tracks", a.track_id, "plan.md");
-        const doc = PlanDocument.fromFile(planPath);
-        const updated = doc.checkpoint(a.phase, a.sha);
-        doc.save();
+        const repo = new TrackRepository(rootDir);
+        const res = repo.checkpointPhase(a.track_id, a.phase, a.sha, {
+          report: a.report || null,
+          summary: a.summary || null,
+        });
         return {
           content: [
             {
@@ -477,8 +473,8 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
                   phase: a.phase,
                   sha: a.sha,
                   status: "checkpointed",
-                  note_attached: noteOk,
-                  updated,
+                  note_attached: res.noteAttached,
+                  updated: res.updated,
                 },
                 null,
                 2

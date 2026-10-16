@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { ReviewAuditor, type ReviewAuditResult } from "../src/core/review_auditor.ts";
-import { attachGitNote } from "../src/core/git_notes.ts";
+import { TrackRepository } from "../src/core/track_repository.ts";
 
 describe("ReviewAuditor Core Seam", () => {
   let tempRepo: string;
@@ -66,7 +66,7 @@ describe("ReviewAuditor Core Seam", () => {
     const sha = execSync("git rev-parse HEAD", { cwd: tempRepo }).toString().trim();
 
     // Attach verification note
-    attachGitNote(sha, "Task 1", "Feature implemented successfully", "src.txt", tempRepo);
+    TrackRepository.attachGitNote(sha, "Task 1", "Feature implemented successfully", "src.txt", tempRepo);
 
     const trackDir = join(tempRepo, "conductor", "tracks", "test_track_20261014");
     writeFileSync(

@@ -2,10 +2,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { TrackRepository } from "../core/track_repository.ts";
-import { PlanDocument } from "../core/plan_document.ts";
 import { IntegrityAuditor } from "../core/integrity_auditor.ts";
 import { determineResumption } from "../core/resume.ts";
-import { attachGitNote, attachPhaseCheckpointNote } from "../core/git_notes.ts";
 import { installPreCommitGuard, uninstallPreCommitGuard, checkPreCommitGuard } from "../core/guard.ts";
 import { createTrackWorktree, listTrackWorktrees, removeTrackWorktree } from "../core/worktree.ts";
 import { resolveMcpResource, listMcpResources } from "../core/mcp_resources.ts";
@@ -182,10 +180,7 @@ export async function runCli(argv: string[]) {
       const status = flags["status"] as "pending" | "in_progress" | "done" | "complete";
       const sha = (flags["sha"] as string) || null;
 
-      const planPath = join(rootDir, "conductor", "tracks", trackId, "plan.md");
-      const doc = PlanDocument.fromFile(planPath);
-      const updated = doc.advance(task, status, sha);
-      doc.save();
+      const updated = repo.advanceTask(trackId, task, status, sha);
 
       console.log(
         JSON.stringify(
@@ -209,11 +204,7 @@ export async function runCli(argv: string[]) {
       const summary = flags["summary"] as string;
       const files = (flags["files"] as string) || null;
 
-      const noteOk = attachGitNote(sha, task, summary, files, rootDir);
-      const planPath = join(rootDir, "conductor", "tracks", trackId, "plan.md");
-      const doc = PlanDocument.fromFile(planPath);
-      const updated = doc.advance(task, "done", sha);
-      doc.save();
+      const res = repo.finishTask(trackId, task, sha, { summary, files });
 
       console.log(
         JSON.stringify(
@@ -222,8 +213,8 @@ export async function runCli(argv: string[]) {
             task_name: task,
             sha,
             status: "done",
-            note_attached: noteOk,
-            updated,
+            note_attached: res.noteAttached,
+            updated: res.updated,
           },
           null,
           2
@@ -239,11 +230,7 @@ export async function runCli(argv: string[]) {
       const report = (flags["report"] as string) || null;
       const summary = (flags["summary"] as string) || null;
 
-      const noteOk = attachPhaseCheckpointNote(sha, phase, report, summary, rootDir);
-      const planPath = join(rootDir, "conductor", "tracks", trackId, "plan.md");
-      const doc = PlanDocument.fromFile(planPath);
-      const updated = doc.checkpoint(phase, sha);
-      doc.save();
+      const res = repo.checkpointPhase(trackId, phase, sha, { report, summary });
 
       console.log(
         JSON.stringify(
@@ -252,8 +239,8 @@ export async function runCli(argv: string[]) {
             phase,
             sha,
             status: "checkpointed",
-            note_attached: noteOk,
-            updated,
+            note_attached: res.noteAttached,
+            updated: res.updated,
           },
           null,
           2
@@ -268,7 +255,7 @@ export async function runCli(argv: string[]) {
     const task = flags["task"] as string;
     const summary = flags["summary"] as string;
     const files = (flags["files"] as string) || null;
-    const ok = attachGitNote(sha, task, summary, files, rootDir);
+    const ok = TrackRepository.attachGitNote(sha, task, summary, files, rootDir);
     console.log(JSON.stringify({ success: ok }));
     return;
   }
