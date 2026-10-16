@@ -63,6 +63,51 @@ describe("Bun CLI Runner", () => {
     expect(statusRes.status).toBe(0);
     expect(JSON.parse(statusRes.stdout).tracks.in_progress).toBe(1);
 
+    // 6b. Track advance, finish, checkpoint, and note
+    writeFileSync(
+      join(conductorDir, "tracks", "t_cli", "plan.md"),
+      "# Plan: CLI\n\n## Phase 1: Setup\n- [ ] Task: Task 1\n"
+    );
+
+    const advanceRes = spawnSync(
+      "bun",
+      ["run", cliPath, "track", "advance", "t_cli", "--task", "Task 1", "--status", "in_progress", "--root-dir", root],
+      { encoding: "utf-8" }
+    );
+    expect(advanceRes.status).toBe(0);
+    const advanceData = JSON.parse(advanceRes.stdout);
+    expect(advanceData.updated).toBe(true);
+    expect(advanceData.status).toBe("in_progress");
+
+    const finishRes = spawnSync(
+      "bun",
+      ["run", cliPath, "track", "finish", "t_cli", "--task", "Task 1", "--sha", "abcdef123456", "--summary", "Task 1 completed", "--root-dir", root],
+      { encoding: "utf-8" }
+    );
+    expect(finishRes.status).toBe(0);
+    const finishData = JSON.parse(finishRes.stdout);
+    expect(finishData.status).toBe("done");
+    expect(finishData.updated).toBe(true);
+
+    const checkpointRes = spawnSync(
+      "bun",
+      ["run", cliPath, "track", "checkpoint", "t_cli", "--phase", "Phase 1: Setup", "--sha", "123456abcdef", "--summary", "Phase verified", "--root-dir", root],
+      { encoding: "utf-8" }
+    );
+    expect(checkpointRes.status).toBe(0);
+    const checkpointData = JSON.parse(checkpointRes.stdout);
+    expect(checkpointData.status).toBe("checkpointed");
+    expect(checkpointData.updated).toBe(true);
+
+    const noteRes = spawnSync(
+      "bun",
+      ["run", cliPath, "note", "abcdef123456", "--task", "Task 1", "--summary", "Direct Note", "--root-dir", root],
+      { encoding: "utf-8" }
+    );
+    expect(noteRes.status).toBe(0);
+    const noteData = JSON.parse(noteRes.stdout);
+    expect(typeof noteData.success).toBe("boolean");
+
     // 7. Review check
     writeFileSync(join(conductorDir, "tracks", "t_cli", "plan.md"), "# Plan\n- [ ] Task: Task 1\n");
     const reviewRes = spawnSync(

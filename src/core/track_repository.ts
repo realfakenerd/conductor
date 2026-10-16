@@ -309,27 +309,91 @@ export class TrackRepository {
     return updated;
   }
 
+  static attachGitNote(
+    commitSha: string,
+    taskName: string,
+    summary: string,
+    files?: string | null,
+    rootDir: string = "."
+  ): boolean {
+    let noteContent = `Task: ${taskName}\nSummary: ${summary}`;
+    if (files) {
+      noteContent += `\nFiles: ${files}`;
+    }
+
+    try {
+      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteContent, commitSha], {
+        cwd: rootDir,
+        encoding: "utf-8",
+      });
+      return res.status === 0;
+    } catch {
+      return false;
+    }
+  }
+
+  static attachPhaseCheckpointNote(
+    commitSha: string,
+    phaseName: string,
+    reportFile?: string | null,
+    summary?: string | null,
+    rootDir: string = "."
+  ): boolean {
+    let noteBody = `Phase Checkpoint: ${phaseName}`;
+    if (reportFile && existsSync(reportFile)) {
+      noteBody += `\n\n${readFileSync(reportFile, "utf-8")}`;
+    } else if (summary) {
+      noteBody += `\n\nVerification Summary:\n${summary}`;
+    }
+
+    try {
+      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteBody, commitSha], {
+        cwd: rootDir,
+        encoding: "utf-8",
+      });
+      return res.status === 0;
+    } catch {
+      return false;
+    }
+  }
+
+  attachGitNote(
+    commitSha: string,
+    taskName: string,
+    summary: string,
+    files?: string | null
+  ): boolean {
+    return TrackRepository.attachGitNote(commitSha, taskName, summary, files, this.rootDir);
+  }
+
+  attachPhaseCheckpointNote(
+    commitSha: string,
+    phaseName: string,
+    reportFile?: string | null,
+    summary?: string | null
+  ): boolean {
+    return TrackRepository.attachPhaseCheckpointNote(
+      commitSha,
+      phaseName,
+      reportFile,
+      summary,
+      this.rootDir
+    );
+  }
+
   finishTask(
     trackId: string,
     taskName: string,
     commitSha: string,
     notePayload?: { summary?: string; files?: string | null }
   ): { updated: boolean; noteAttached: boolean } {
-    let noteContent = `Task: ${taskName}\nSummary: ${notePayload?.summary || ""}`;
-    if (notePayload?.files) {
-      noteContent += `\nFiles: ${notePayload.files}`;
-    }
-
-    let noteAttached = false;
-    try {
-      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteContent, commitSha], {
-        cwd: this.rootDir,
-        encoding: "utf-8",
-      });
-      noteAttached = res.status === 0;
-    } catch {
-      noteAttached = false;
-    }
+    const noteAttached = TrackRepository.attachGitNote(
+      commitSha,
+      taskName,
+      notePayload?.summary || "",
+      notePayload?.files,
+      this.rootDir
+    );
 
     const doc = this.getPlan(trackId);
     const updated = doc.advance(taskName, "done", commitSha);
@@ -344,24 +408,13 @@ export class TrackRepository {
     checkpointSha: string,
     notePayload?: { summary?: string | null; reportFile?: string | null; report?: string | null }
   ): { updated: boolean; noteAttached: boolean } {
-    let noteBody = `Phase Checkpoint: ${phaseName}`;
-    const reportPath = notePayload?.reportFile || notePayload?.report;
-    if (reportPath && existsSync(reportPath)) {
-      noteBody += `\n\n${readFileSync(reportPath, "utf-8")}`;
-    } else if (notePayload?.summary) {
-      noteBody += `\n\nVerification Summary:\n${notePayload.summary}`;
-    }
-
-    let noteAttached = false;
-    try {
-      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteBody, checkpointSha], {
-        cwd: this.rootDir,
-        encoding: "utf-8",
-      });
-      noteAttached = res.status === 0;
-    } catch {
-      noteAttached = false;
-    }
+    const noteAttached = TrackRepository.attachPhaseCheckpointNote(
+      checkpointSha,
+      phaseName,
+      notePayload?.reportFile || notePayload?.report,
+      notePayload?.summary,
+      this.rootDir
+    );
 
     const doc = this.getPlan(trackId);
     const updated = doc.checkpoint(phaseName, checkpointSha);
@@ -370,3 +423,4 @@ export class TrackRepository {
     return { updated, noteAttached };
   }
 }
+

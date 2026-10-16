@@ -13,7 +13,7 @@
 - [x] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md) [77b0678]
 
 ## Phase 2: Caller Migration & Wrapper Deletion (TDD)
-- [ ] Task: Migrate CLI subcommands in src/cli/index.ts to TrackRepository
+- [~] Task: Migrate CLI subcommands in src/cli/index.ts to TrackRepository
   - [ ] Update `track finish`, `track checkpoint`, and `track advance` to invoke `TrackRepository` methods
   - [ ] Verify CLI tests pass
 - [ ] Task: Migrate MCP handlers in src/mcp/index.ts to TrackRepository
@@ -30,6 +30,7 @@
 - [ ] Task: Audit workspace handshake integrity via conductor_verify
   - [ ] Execute `conductor_verify` and confirm zero broken tracks, ghost commits, or missing links
 - [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+
 
 
 
