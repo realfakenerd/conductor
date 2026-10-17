@@ -1,17 +1,5 @@
 #!/usr/bin/env bun
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { TrackRepository } from "../core/track_repository.ts";
-import { Auditor } from "../core/auditor.ts";
-import { determineResumption } from "../core/resume.ts";
-import { installPreCommitGuard, uninstallPreCommitGuard, checkPreCommitGuard } from "../core/guard.ts";
-import { createTrackWorktree, listTrackWorktrees, removeTrackWorktree } from "../core/worktree.ts";
-import { resolveMcpResource, listMcpResources } from "../core/mcp_resources.ts";
-import { AdrRepository } from "../core/adr_repository.ts";
-import { AgentAdapter } from "../core/agent_adapter.ts";
-import { SkillScanner } from "../core/skill_scanner.ts";
-import { SkillRepository } from "../core/skill_repository.ts";
-
+import { ConductorEngine } from "../core/engine.ts";
 
 export function parseArgs(args: string[]) {
   const flags: Record<string, string | boolean> = {};
@@ -44,27 +32,27 @@ export async function runCli(argv: string[]) {
 
   if (!command) {
     console.log("Usage: conductor <command> [options]");
-    console.log("Commands: resume, verify, status, list, track, note, guard, worktree, resource, review, adr, agent");
+    console.log("Commands: resume, verify, status, list, track, note, guard, worktree, resource, review, adr, agent, skill");
     process.exit(0);
   }
 
+  const engine = new ConductorEngine(rootDir);
+
   if (command === "resume") {
-    const res = determineResumption(rootDir);
+    const res = engine.determineResumption();
     console.log(JSON.stringify(res, null, 2));
     return;
   }
 
   if (command === "verify") {
     const fast = Boolean(flags["fast"]);
-    const auditor = new Auditor(rootDir);
-    const res = auditor.auditWorkspace(fast);
+    const res = engine.auditWorkspace(fast);
     console.log(JSON.stringify(res, null, 2));
     return;
   }
 
   if (command === "list") {
-    const repo = new TrackRepository(rootDir);
-    const tracks = repo.listTracks();
+    const tracks = engine.listTracks();
     if (jsonMode) {
       console.log(JSON.stringify(tracks, null, 2));
     } else {
@@ -84,8 +72,7 @@ export async function runCli(argv: string[]) {
   if (command === "status") {
     const trackId = (flags["track"] as string) || null;
     const verbose = Boolean(flags["verbose"]);
-    const repo = new TrackRepository(rootDir);
-    const status = repo.getStatus(trackId);
+    const status = engine.getStatus(trackId);
 
     if (jsonMode) {
       console.log(JSON.stringify(status, null, 2));
@@ -117,41 +104,40 @@ export async function runCli(argv: string[]) {
 
   if (command === "track") {
     const sub = positional[1];
-    const repo = new TrackRepository(rootDir);
 
     if (sub === "init") {
       const trackId = positional[2];
       const type = (flags["type"] as string) || "feature";
       const desc = (flags["description"] as string) || "New Track";
-      const res = repo.initTrack(trackId, type, desc);
+      const res = engine.initTrack(trackId, type, desc);
       console.log(JSON.stringify(res, null, 2));
       return;
     }
 
     if (sub === "start") {
       const trackId = positional[2];
-      const res = repo.startTrack(trackId);
+      const res = engine.startTrack(trackId);
       console.log(JSON.stringify(res, null, 2));
       return;
     }
 
     if (sub === "reset") {
       const trackId = positional[2];
-      const res = repo.resetTrack(trackId);
+      const res = engine.resetTrack(trackId);
       console.log(JSON.stringify(res, null, 2));
       return;
     }
 
     if (sub === "complete") {
       const trackId = positional[2];
-      const res = repo.completeTrack(trackId);
+      const res = engine.completeTrack(trackId);
       console.log(JSON.stringify(res, null, 2));
       return;
     }
 
     if (sub === "resolve") {
       const query = (flags["query"] as string) || null;
-      const res = repo.resolveTrack(query);
+      const res = engine.resolveTrack(query);
       if (jsonMode) {
         console.log(JSON.stringify(res, null, 2));
       } else {
@@ -179,7 +165,7 @@ export async function runCli(argv: string[]) {
       const status = flags["status"] as "pending" | "in_progress" | "done" | "complete";
       const sha = (flags["sha"] as string) || null;
 
-      const updated = repo.advanceTask(trackId, task, status, sha);
+      const updated = engine.advanceTask(trackId, task, status, sha);
 
       console.log(
         JSON.stringify(
@@ -203,7 +189,7 @@ export async function runCli(argv: string[]) {
       const summary = flags["summary"] as string;
       const files = (flags["files"] as string) || null;
 
-      const res = repo.finishTask(trackId, task, sha, { summary, files });
+      const res = engine.finishTask(trackId, task, sha, { summary, files });
 
       console.log(
         JSON.stringify(
@@ -229,7 +215,7 @@ export async function runCli(argv: string[]) {
       const report = (flags["report"] as string) || null;
       const summary = (flags["summary"] as string) || null;
 
-      const res = repo.checkpointPhase(trackId, phase, sha, { report, summary });
+      const res = engine.checkpointPhase(trackId, phase, sha, { report, summary });
 
       console.log(
         JSON.stringify(
@@ -254,7 +240,7 @@ export async function runCli(argv: string[]) {
     const task = flags["task"] as string;
     const summary = flags["summary"] as string;
     const files = (flags["files"] as string) || null;
-    const ok = TrackRepository.attachGitNote(sha, task, summary, files, rootDir);
+    const ok = engine.attachGitNote(sha, task, summary, files);
     console.log(JSON.stringify({ success: ok }));
     return;
   }
@@ -262,17 +248,17 @@ export async function runCli(argv: string[]) {
   if (command === "guard") {
     const sub = positional[1];
     if (sub === "install") {
-      const result = installPreCommitGuard(rootDir);
+      const result = engine.installGuard();
       console.log(JSON.stringify(result, null, 2));
       return;
     }
     if (sub === "uninstall") {
-      const result = uninstallPreCommitGuard(rootDir);
+      const result = engine.uninstallGuard();
       console.log(JSON.stringify(result, null, 2));
       return;
     }
     if (sub === "check") {
-      const result = checkPreCommitGuard(rootDir);
+      const result = engine.checkGuard();
       console.log(JSON.stringify(result, null, 2));
       if (!result.valid) {
         process.exit(1);
@@ -291,12 +277,12 @@ export async function runCli(argv: string[]) {
         console.error("Missing track_id for worktree create");
         process.exit(1);
       }
-      const result = createTrackWorktree(rootDir, trackId);
+      const result = engine.createWorktree(trackId);
       console.log(JSON.stringify(result, null, 2));
       return;
     }
     if (sub === "list") {
-      const result = listTrackWorktrees(rootDir);
+      const result = engine.listWorktrees();
       console.log(JSON.stringify(result, null, 2));
       return;
     }
@@ -306,7 +292,7 @@ export async function runCli(argv: string[]) {
         console.error("Missing track_id for worktree remove");
         process.exit(1);
       }
-      const result = removeTrackWorktree(rootDir, trackId);
+      const result = engine.removeWorktree(trackId);
       console.log(JSON.stringify(result, null, 2));
       return;
     }
@@ -317,11 +303,11 @@ export async function runCli(argv: string[]) {
   if (command === "resource") {
     const uri = positional[1];
     if (!uri || uri === "list") {
-      const resources = listMcpResources();
+      const resources = engine.listResources();
       console.log(JSON.stringify(resources, null, 2));
       return;
     }
-    const resolved = resolveMcpResource(uri, rootDir);
+    const resolved = engine.resolveResource(uri);
     console.log(resolved.text);
     return;
   }
@@ -332,8 +318,7 @@ export async function runCli(argv: string[]) {
       const trackId = (flags["track"] as string) || null;
       const skipTests = Boolean(flags["skip-tests"]);
       const testCmd = (flags["test-command"] as string) || undefined;
-      const auditor = new Auditor(rootDir);
-      const res = auditor.auditTrackReview(trackId, { skipTests, testCommand: testCmd });
+      const res = engine.auditTrackReview(trackId, { skipTests, testCommand: testCmd });
       if (jsonMode) {
         console.log(JSON.stringify(res, null, 2));
       } else {
@@ -362,10 +347,9 @@ export async function runCli(argv: string[]) {
 
   if (command === "adr") {
     const sub = positional[1];
-    const repo = new AdrRepository(rootDir);
 
     if (!sub || sub === "list") {
-      const adrs = repo.listAdrs();
+      const adrs = engine.listAdrs();
       if (jsonMode) {
         console.log(JSON.stringify(adrs, null, 2));
       } else {
@@ -391,7 +375,7 @@ export async function runCli(argv: string[]) {
       const status = (flags["status"] as string) || "proposed";
       const context = (flags["context"] as string) || undefined;
       const trackId = (flags["track"] as string) || undefined;
-      const res = repo.initAdr(title, { status, context, trackId });
+      const res = engine.initAdr(title, { status, context, trackId });
       console.log(JSON.stringify(res, null, 2));
       return;
     }
@@ -404,7 +388,7 @@ export async function runCli(argv: string[]) {
         process.exit(1);
       }
       const num = parseInt(numStr, 10);
-      const res = repo.linkAdr(num, trackId);
+      const res = engine.linkAdr(num, trackId);
       console.log(JSON.stringify({ adr_number: num, track_id: trackId, linked: res }, null, 2));
       return;
     }
@@ -415,10 +399,9 @@ export async function runCli(argv: string[]) {
 
   if (command === "agent") {
     const sub = positional[1] || "list";
-    const adapter = new AgentAdapter(rootDir);
 
     if (sub === "list") {
-      const agents = adapter.listAgents();
+      const agents = engine.listAgents();
       if (jsonMode) {
         console.log(JSON.stringify(agents, null, 2));
       } else {
@@ -441,7 +424,7 @@ export async function runCli(argv: string[]) {
         ? (flags["unsupported-tools"] as string).split(",").map((s) => s.trim())
         : undefined;
 
-      const res = adapter.syncAgents({
+      const res = engine.syncAgents({
         host,
         targetDir,
         compileOptions: {
@@ -456,7 +439,7 @@ export async function runCli(argv: string[]) {
 
     if (sub === "validate") {
       const dir = flags["dir"] as string | undefined;
-      const res = adapter.validateAgents(dir);
+      const res = engine.validateAgents(dir);
       console.log(JSON.stringify(res, null, 2));
       if (!res.valid) {
         process.exit(1);
@@ -470,13 +453,11 @@ export async function runCli(argv: string[]) {
 
   if (command === "skill") {
     const sub = positional[1];
-    const scanner = new SkillScanner();
-    const repo = new SkillRepository(rootDir);
 
     if (!sub || sub === "discover") {
       const minScore = flags["min-score"] ? Number(flags["min-score"]) : 1;
       const catalogPath = flags["catalog-path"] as string | undefined;
-      const candidates = scanner.scan(rootDir, { minScore, catalogPath });
+      const candidates = engine.discoverSkills({ minScore, catalogPath });
 
       if (jsonMode) {
         console.log(JSON.stringify(candidates, null, 2));
@@ -491,7 +472,7 @@ export async function runCli(argv: string[]) {
     }
 
     if (sub === "list") {
-      const skills = repo.list();
+      const skills = engine.listSkills();
       if (jsonMode) {
         console.log(JSON.stringify(skills, null, 2));
       } else {
@@ -519,7 +500,7 @@ export async function runCli(argv: string[]) {
         ? (flags["triggers"] as string).split(",").map((s) => s.trim())
         : undefined;
 
-      const registered = repo.register({
+      const registered = engine.installSkill({
         name,
         party,
         description,
@@ -538,19 +519,12 @@ export async function runCli(argv: string[]) {
       const agentName = (flags["agent"] as string) || "conductor-worker";
       const host = ((flags["host"] as string) || "antigravity") as "antigravity" | "claude";
 
-      const adapter = new AgentAdapter(rootDir);
-      const agent = adapter.getAgent(agentName);
-      if (!agent) {
-        console.error(`Agent '${agentName}' not found`);
-        process.exit(1);
-      }
-
       const skillNames = name ? [name] : [];
       if (flags["skills"]) {
         skillNames.push(...(flags["skills"] as string).split(",").map((s) => s.trim()));
       }
 
-      const compiled = adapter.compileWithSkills(agent, host, skillNames, undefined, repo);
+      const compiled = engine.injectSkill(agentName, skillNames, host);
       console.log(JSON.stringify(compiled, null, 2));
       return;
     }
@@ -562,7 +536,6 @@ export async function runCli(argv: string[]) {
   console.error(`Unknown command: ${command}`);
   process.exit(1);
 }
-
 
 if (import.meta.main) {
   runCli(process.argv.slice(2)).catch((err) => {

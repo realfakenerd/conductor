@@ -8,22 +8,10 @@ import {
   ListPromptsRequestSchema,
   GetPromptRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
-import { listMcpResources, resolveMcpResource, listMcpPrompts, getMcpPrompt } from "../core/mcp_resources.ts";
-import { TrackRepository } from "../core/track_repository.ts";
-import { Auditor } from "../core/auditor.ts";
-import { determineResumption } from "../core/resume.ts";
-import { checkPreCommitGuard, installPreCommitGuard, uninstallPreCommitGuard } from "../core/guard.ts";
-import { createTrackWorktree, listTrackWorktrees, removeTrackWorktree } from "../core/worktree.ts";
-import { AdrRepository } from "../core/adr_repository.ts";
-import { AgentAdapter } from "../core/agent_adapter.ts";
-import { SkillScanner } from "../core/skill_scanner.ts";
-import { SkillRepository } from "../core/skill_repository.ts";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-
+import { ConductorEngine } from "../core/engine.ts";
 
 export function createConductorMcpServer(defaultRootDir: string = ".") {
+  const defaultEngine = new ConductorEngine(defaultRootDir);
   const server = new Server(
     {
       name: "conductor",
@@ -352,69 +340,60 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
     };
   });
 
-
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
     const a = (args || {}) as Record<string, any>;
     const rootDir = (a.root_dir as string) || defaultRootDir;
+    const engine = new ConductorEngine(rootDir);
 
     try {
       if (name === "conductor_verify") {
-        const auditor = new Auditor(rootDir);
-        const res = auditor.auditWorkspace(Boolean(a.fast));
+        const res = engine.auditWorkspace(Boolean(a.fast));
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_status") {
-        const repo = new TrackRepository(rootDir);
-        const status = repo.getStatus((a.track_id as string) || null);
+        const status = engine.getStatus((a.track_id as string) || null);
         return { content: [{ type: "text", text: JSON.stringify(status, null, 2) }] };
       }
 
       if (name === "conductor_list") {
-        const repo = new TrackRepository(rootDir);
-        const tracks = repo.listTracks();
+        const tracks = engine.listTracks();
         return { content: [{ type: "text", text: JSON.stringify(tracks, null, 2) }] };
       }
 
       if (name === "conductor_resume") {
-        const res = determineResumption(rootDir);
+        const res = engine.determineResumption();
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_track_init") {
-        const repo = new TrackRepository(rootDir);
-        const res = repo.initTrack(a.track_id, a.type, a.description);
+        const res = engine.initTrack(a.track_id, a.type, a.description);
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_track_start") {
-        const repo = new TrackRepository(rootDir);
-        const res = repo.startTrack(a.track_id);
+        const res = engine.startTrack(a.track_id);
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_track_reset") {
-        const repo = new TrackRepository(rootDir);
-        const res = repo.resetTrack(a.track_id);
+        const res = engine.resetTrack(a.track_id);
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_track_complete") {
-        const repo = new TrackRepository(rootDir);
-        const res = repo.completeTrack(a.track_id);
+        const res = engine.completeTrack(a.track_id);
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_track_resolve") {
-        const repo = new TrackRepository(rootDir);
-        const res = repo.resolveTrack(a.query || null);
+        const res = engine.resolveTrack(a.query || null);
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_track_advance") {
-        const repo = new TrackRepository(rootDir);
-        const updated = repo.advanceTask(a.track_id, a.task, a.status, a.sha || null);
+        const updated = engine.advanceTask(a.track_id, a.task, a.status, a.sha || null);
         return {
           content: [
             {
@@ -430,8 +409,7 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_track_finish") {
-        const repo = new TrackRepository(rootDir);
-        const res = repo.finishTask(a.track_id, a.task, a.sha, {
+        const res = engine.finishTask(a.track_id, a.task, a.sha, {
           summary: a.summary,
           files: a.files || null,
         });
@@ -457,8 +435,7 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_track_checkpoint") {
-        const repo = new TrackRepository(rootDir);
-        const res = repo.checkpointPhase(a.track_id, a.phase, a.sha, {
+        const res = engine.checkpointPhase(a.track_id, a.phase, a.sha, {
           report: a.report || null,
           summary: a.summary || null,
         });
@@ -484,28 +461,27 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_guard_check") {
-        const res = checkPreCommitGuard(rootDir);
+        const res = engine.checkGuard();
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_worktree_create") {
-        const res = createTrackWorktree(rootDir, a.track_id);
+        const res = engine.createWorktree(a.track_id);
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_worktree_list") {
-        const res = listTrackWorktrees(rootDir);
+        const res = engine.listWorktrees();
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_worktree_remove") {
-        const res = removeTrackWorktree(rootDir, a.track_id);
+        const res = engine.removeWorktree(a.track_id);
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_review_verify") {
-        const auditor = new Auditor(rootDir);
-        const res = auditor.auditTrackReview(a.track_id || null, {
+        const res = engine.auditTrackReview(a.track_id || null, {
           skipTests: Boolean(a.skip_tests),
           testCommand: a.test_command || undefined,
         });
@@ -513,14 +489,12 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_adr_list") {
-        const repo = new AdrRepository(rootDir);
-        const res = repo.listAdrs();
+        const res = engine.listAdrs();
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_adr_init") {
-        const repo = new AdrRepository(rootDir);
-        const res = repo.initAdr(a.title, {
+        const res = engine.initAdr(a.title, {
           status: a.status,
           context: a.context,
           trackId: a.track_id,
@@ -529,42 +503,36 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
       }
 
       if (name === "conductor_adr_link") {
-        const repo = new AdrRepository(rootDir);
-        const res = repo.linkAdr(Number(a.adr_number), a.track_id);
+        const res = engine.linkAdr(Number(a.adr_number), a.track_id);
         return { content: [{ type: "text", text: JSON.stringify({ adr_number: a.adr_number, track_id: a.track_id, linked: res }, null, 2) }] };
       }
 
       if (name === "conductor_agent_list") {
-        const adapter = new AgentAdapter(rootDir);
-        const res = adapter.listAgents();
+        const res = engine.listAgents();
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_agent_sync") {
-        const adapter = new AgentAdapter(rootDir);
         const host = (a.host as "antigravity" | "claude" | "all") || "antigravity";
         const targetDir = a.target_dir as string | undefined;
-        const res = adapter.syncAgents({ host, targetDir });
+        const res = engine.syncAgents({ host, targetDir });
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_skill_discover") {
-        const scanner = new SkillScanner();
         const minScore = a.min_score !== undefined ? Number(a.min_score) : 1;
         const catalogPath = a.catalog_path as string | undefined;
-        const res = scanner.scan(rootDir, { minScore, catalogPath });
+        const res = engine.discoverSkills({ minScore, catalogPath });
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_skill_list") {
-        const repo = new SkillRepository(rootDir);
-        const res = repo.list();
+        const res = engine.listSkills();
         return { content: [{ type: "text", text: JSON.stringify(res, null, 2) }] };
       }
 
       if (name === "conductor_skill_install") {
-        const repo = new SkillRepository(rootDir);
-        const res = repo.register({
+        const res = engine.installSkill({
           name: a.name,
           party: (a.party || "1p") as "1p" | "3p",
           description: a.description || `Skill ${a.name}`,
@@ -588,13 +556,13 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
 
   server.setRequestHandler(ListResourcesRequestSchema, async () => {
     return {
-      resources: listMcpResources(),
+      resources: defaultEngine.listResources(),
     };
   });
 
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const { uri } = request.params;
-    const resolved = resolveMcpResource(uri, defaultRootDir);
+    const resolved = defaultEngine.resolveResource(uri);
     return {
       contents: [
         {
@@ -608,13 +576,13 @@ export function createConductorMcpServer(defaultRootDir: string = ".") {
 
   server.setRequestHandler(ListPromptsRequestSchema, async () => {
     return {
-      prompts: listMcpPrompts(),
+      prompts: defaultEngine.listPrompts(),
     };
   });
 
   server.setRequestHandler(GetPromptRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
-    const res = getMcpPrompt(name, args || {});
+    const res = defaultEngine.getPrompt(name, args || {});
     return {
       description: res.description,
       messages: res.messages,
