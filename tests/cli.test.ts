@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 
 describe("Bun CLI Runner", () => {
   const cliPath = join(process.cwd(), "src/cli/index.ts");
+  const bunCmd = process.execPath;
 
   it("should run verify, resume, track lifecycle and resolve subcommands via CLI", () => {
     const root = mkdtempSync(join(tmpdir(), "cond-cli-test-"));
@@ -15,7 +16,7 @@ describe("Bun CLI Runner", () => {
     const spawnOpts = { encoding: "utf-8" as const, timeout: 30000 };
 
     // 1. Verify before index.md -> invalid
-    const verifyBefore = spawnSync("bun", ["run", cliPath, "verify", "--root-dir", root], spawnOpts);
+    const verifyBefore = spawnSync(bunCmd, ["run", cliPath, "verify", "--root-dir", root], spawnOpts);
     expect(verifyBefore.status).toBe(0);
 
     const verifyData = JSON.parse(verifyBefore.stdout);
@@ -25,7 +26,7 @@ describe("Bun CLI Runner", () => {
     writeFileSync(join(conductorDir, "product.md"), "# Product");
     writeFileSync(join(conductorDir, "index.md"), "# Index\n[Product](./product.md)");
 
-    const verifyAfter = spawnSync("bun", ["run", cliPath, "verify", "--root-dir", root], {
+    const verifyAfter = spawnSync(bunCmd, ["run", cliPath, "verify", "--root-dir", root], {
       encoding: "utf-8",
     });
     expect(verifyAfter.status).toBe(0);
@@ -33,7 +34,7 @@ describe("Bun CLI Runner", () => {
 
     // 3. Track init
     const initRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "track", "init", "t_cli", "--type", "feature", "--description", "CLI Test Track", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -41,7 +42,7 @@ describe("Bun CLI Runner", () => {
     expect(JSON.parse(initRes.stdout).track_id).toBe("t_cli");
 
     // 4. Track resolve
-    const resolveRes = spawnSync("bun", ["run", cliPath, "track", "resolve", "--query", "cli", "--root-dir", root, "--json"], {
+    const resolveRes = spawnSync(bunCmd, ["run", cliPath, "track", "resolve", "--query", "cli", "--root-dir", root, "--json"], {
       encoding: "utf-8",
     });
     expect(resolveRes.status).toBe(0);
@@ -50,14 +51,14 @@ describe("Bun CLI Runner", () => {
     expect(resolveData.track.track_id).toBe("t_cli");
 
     // 5. Track start
-    const startRes = spawnSync("bun", ["run", cliPath, "track", "start", "t_cli", "--root-dir", root], {
+    const startRes = spawnSync(bunCmd, ["run", cliPath, "track", "start", "t_cli", "--root-dir", root], {
       encoding: "utf-8",
     });
     expect(startRes.status).toBe(0);
     expect(JSON.parse(startRes.stdout).status).toBe("in_progress");
 
     // 6. Track status
-    const statusRes = spawnSync("bun", ["run", cliPath, "status", "--root-dir", root, "--json"], {
+    const statusRes = spawnSync(bunCmd, ["run", cliPath, "status", "--root-dir", root, "--json"], {
       encoding: "utf-8",
     });
     expect(statusRes.status).toBe(0);
@@ -70,7 +71,7 @@ describe("Bun CLI Runner", () => {
     );
 
     const advanceRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "track", "advance", "t_cli", "--task", "Task 1", "--status", "in_progress", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -80,7 +81,7 @@ describe("Bun CLI Runner", () => {
     expect(advanceData.status).toBe("in_progress");
 
     const finishRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "track", "finish", "t_cli", "--task", "Task 1", "--sha", "abcdef123456", "--summary", "Task 1 completed", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -90,7 +91,7 @@ describe("Bun CLI Runner", () => {
     expect(finishData.updated).toBe(true);
 
     const checkpointRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "track", "checkpoint", "t_cli", "--phase", "Phase 1: Setup", "--sha", "123456abcdef", "--summary", "Phase verified", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -100,7 +101,7 @@ describe("Bun CLI Runner", () => {
     expect(checkpointData.updated).toBe(true);
 
     const noteRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "note", "abcdef123456", "--task", "Task 1", "--summary", "Direct Note", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -111,7 +112,7 @@ describe("Bun CLI Runner", () => {
     // 7. Review check
     writeFileSync(join(conductorDir, "tracks", "t_cli", "plan.md"), "# Plan\n- [ ] Task: Task 1\n");
     const reviewRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "review", "check", "--track", "t_cli", "--skip-tests", "--root-dir", root, "--json"],
       { encoding: "utf-8" }
     );
@@ -122,7 +123,7 @@ describe("Bun CLI Runner", () => {
 
     // 8. ADR init, list, link
     const adrInitRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "adr", "init", "Test Architecture Decision", "--status", "accepted", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -131,14 +132,14 @@ describe("Bun CLI Runner", () => {
     expect(adrData.number).toBe(1);
 
     const adrLinkRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "adr", "link", "1", "--track", "t_cli", "--root-dir", root],
       { encoding: "utf-8" }
     );
     expect(adrLinkRes.status).toBe(0);
 
     const adrListRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "adr", "list", "--root-dir", root, "--json"],
       { encoding: "utf-8" }
     );
@@ -155,7 +156,7 @@ describe("Bun CLI Runner", () => {
     );
 
     const agentListRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "agent", "list", "--root-dir", root, "--json"],
       { encoding: "utf-8" }
     );
@@ -165,7 +166,7 @@ describe("Bun CLI Runner", () => {
     expect(agentList[0].name).toBe("mock-agent");
 
     const agentSyncRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "agent", "sync", "--host", "antigravity", "--exclude-mcp", "--available-tools", "view_file,write_to_file", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -175,7 +176,7 @@ describe("Bun CLI Runner", () => {
     expect(agentSync.synced[0].tools).toEqual(["view_file", "write_to_file"]);
 
     const agentValRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "agent", "validate", "--root-dir", root],
       { encoding: "utf-8" }
     );
@@ -184,7 +185,7 @@ describe("Bun CLI Runner", () => {
 
     // 10. Skill install, list, inject
     const skillInstallRes = spawnSync(
-      "bun",
+      bunCmd,
       [
         "run",
         cliPath,
@@ -207,7 +208,7 @@ describe("Bun CLI Runner", () => {
     expect(installedSkill.name).toBe("cli-skill");
 
     const skillListRes = spawnSync(
-      "bun",
+      bunCmd,
       ["run", cliPath, "skill", "list", "--root-dir", root, "--json"],
       { encoding: "utf-8" }
     );
@@ -222,7 +223,7 @@ describe("Bun CLI Runner", () => {
     writeFileSync(join(skillPath, "SKILL.md"), "# CLI Skill Instructions");
 
     const skillInjectRes = spawnSync(
-      "bun",
+      bunCmd,
       [
         "run",
         cliPath,
