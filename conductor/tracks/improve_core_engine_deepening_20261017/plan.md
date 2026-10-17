@@ -17,15 +17,15 @@
 - [ ] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 2: Deep Auditor Consolidation (TDD)
-- [ ] Task: Unit tests for unified Auditor covering workspace, review, and guard audits
-  - [ ] Expand `tests/auditor.test.ts` with test cases for workspace integrity, git commit verification, and guard enforcement using `MockGitAdapter`
-  - [ ] Verify tests fail where new consolidated interfaces are expected (Red Phase)
-- [ ] Task: Consolidate IntegrityAuditor, ReviewAuditor, and Guard into Auditor
-  - [ ] Implement `auditWorkspace`, `auditReview`, and `auditGuard` on `Auditor` in `src/core/auditor.ts`
-  - [ ] Update `ConductorEngine` to call unified `Auditor` methods
-  - [ ] Delete `src/core/integrity_auditor.ts` and `src/core/review_auditor.ts`
-  - [ ] Verify `tests/auditor.test.ts` and `tests/review_auditor.test.ts` pass (Green Phase)
-- [ ] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Unit tests for unified Auditor covering workspace, review, and guard audits
+  - [x] Expand `tests/auditor.test.ts` with test cases for workspace integrity, git commit verification, and guard enforcement using `MockGitAdapter`
+  - [x] Verify tests fail where new consolidated interfaces are expected (Red Phase)
+- [x] Task: Consolidate IntegrityAuditor, ReviewAuditor, and Guard into Auditor
+  - [x] Implement `auditWorkspace`, `auditReview`, and `auditGuard` on `Auditor` in `src/core/auditor.ts`
+  - [x] Update `ConductorEngine` to call unified `Auditor` methods
+  - [x] Delete `src/core/integrity_auditor.ts` and `src/core/review_auditor.ts`
+  - [x] Verify `tests/auditor.test.ts` and `tests/review_auditor.test.ts` pass (Green Phase)
+- [x] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 3: Resume State Machine Absorption (TDD)
 - [ ] Task: Unit tests for engine resume integration

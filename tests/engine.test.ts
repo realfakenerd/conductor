@@ -107,6 +107,12 @@ describe("ConductorEngine Application Facade", () => {
       expect(review.track_id).toBe("audit_track");
       expect(review).toHaveProperty("valid");
       expect(review).toHaveProperty("plan_compliance");
+
+      const directReview = engine.auditReview("audit_track", { skipTests: true });
+      expect(directReview.track_id).toBe("audit_track");
+
+      const guardRes = engine.auditGuard("check");
+      expect(guardRes).toHaveProperty("valid");
     });
   });
 

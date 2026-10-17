@@ -3,8 +3,9 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
-import { Auditor } from "../src/core/auditor.ts";
+import { Auditor, type WorkspaceAuditReport, type ReviewAuditReport, type GuardAuditReport } from "../src/core/auditor.ts";
 import { TrackRepository } from "../src/core/track_repository.ts";
+import { MockGitAdapter } from "../src/core/git_adapter.ts";
 
 describe("Auditor Unified Subsystem", () => {
   let tempRepo: string;
@@ -50,7 +51,7 @@ describe("Auditor Unified Subsystem", () => {
   describe("auditWorkspace()", () => {
     it("should return valid for well-formed workspace and tracks", () => {
       const auditor = new Auditor(tempRepo);
-      const res = auditor.auditWorkspace();
+      const res: WorkspaceAuditReport = auditor.auditWorkspace();
 
       expect(res.valid).toBe(true);
       expect(res.missing_links.length).toBe(0);
@@ -58,16 +59,19 @@ describe("Auditor Unified Subsystem", () => {
       expect(res.ghost_commits.length).toBe(0);
     });
 
-    it("should detect missing links in fast mode", () => {
+    it("should detect missing links in fast mode via boolean and options object", () => {
       writeFileSync(
         join(tempRepo, "conductor", "index.md"),
         "# Handshake\n- [Missing](./missing.md)\n"
       );
       const auditor = new Auditor(tempRepo);
-      const res = auditor.auditWorkspace(true);
+      const resBool = auditor.auditWorkspace(true);
+      expect(resBool.valid).toBe(false);
+      expect(resBool.missing_links).toContain("./missing.md");
 
-      expect(res.valid).toBe(false);
-      expect(res.missing_links).toContain("./missing.md");
+      const resOpt = auditor.auditWorkspace({ fast: true });
+      expect(resOpt.valid).toBe(false);
+      expect(resOpt.missing_links).toContain("./missing.md");
     });
   });
 
@@ -111,7 +115,7 @@ describe("Auditor Unified Subsystem", () => {
     });
   });
 
-  describe("auditTrackReview()", () => {
+  describe("auditReview()", () => {
     it("should fail review if tasks lack SHAs or notes", () => {
       const trackDir = join(tempRepo, "conductor", "tracks", "unified_track_20261016");
       writeFileSync(
@@ -120,7 +124,7 @@ describe("Auditor Unified Subsystem", () => {
       );
 
       const auditor = new Auditor(tempRepo);
-      const res = auditor.auditTrackReview("unified_track_20261016", { skipTests: true });
+      const res: ReviewAuditReport = auditor.auditReview("unified_track_20261016", { skipTests: true });
 
       expect(res.valid).toBe(false);
       expect(res.plan_compliance.missing_shas.length).toBeGreaterThan(0);
@@ -142,12 +146,60 @@ describe("Auditor Unified Subsystem", () => {
       );
 
       const auditor = new Auditor(tempRepo);
-      const res = auditor.auditTrackReview("unified_track_20261016", { testCommand: "true" });
+      const res: ReviewAuditReport = auditor.auditReview("unified_track_20261016", { testCommand: "true" });
 
       expect(res.valid).toBe(true);
       expect(res.plan_compliance.missing_shas.length).toBe(0);
       expect(res.plan_compliance.missing_notes.length).toBe(0);
       expect(res.diff_summary.files_changed).toContain("feature.txt");
+    });
+  });
+
+  describe("auditGuard()", () => {
+    it("should pass guard audit when workspace is valid", () => {
+      const auditor = new Auditor(tempRepo);
+      const guardReport: GuardAuditReport = auditor.auditGuard();
+
+      expect(guardReport.valid).toBe(true);
+      expect(guardReport.message).toContain("passed");
+    });
+
+    it("should fail guard audit when workspace has missing index links", () => {
+      writeFileSync(
+        join(tempRepo, "conductor", "index.md"),
+        "# Handshake\n- [Missing](./missing.md)\n"
+      );
+      const auditor = new Auditor(tempRepo);
+      const guardReport: GuardAuditReport = auditor.auditGuard("pre-commit");
+
+      expect(guardReport.valid).toBe(false);
+      expect(guardReport.errors).toBeDefined();
+      expect(guardReport.errors!.length).toBeGreaterThan(0);
+      expect(guardReport.message).toContain("failed");
+    });
+  });
+
+  describe("MockGitAdapter Seam Integration", () => {
+    it("should evaluate ghost commits and notes via injected MockGitAdapter without subprocesses", () => {
+      const mockGit = new MockGitAdapter();
+      // Configure mock git: reject nonexistent sha, approve valid sha
+      mockGit.setExecHandler((args) => {
+        if (args.includes("deadbeef^{commit}")) {
+          return { stdout: "", stderr: "Not a valid object name", exitCode: 1, success: false };
+        }
+        return { stdout: "", stderr: "", exitCode: 0, success: true };
+      });
+
+      const auditor = new Auditor(tempRepo, mockGit);
+      const trackDir = join(tempRepo, "conductor", "tracks", "unified_track_20261016");
+      writeFileSync(
+        join(trackDir, "plan.md"),
+        `# Plan\n\n## Phase 1: Core\n- [x] Task: Missing Sha [deadbeef]\n`
+      );
+
+      const parity = auditor.auditTrackParity();
+      expect(parity.ghost_commits.length).toBe(1);
+      expect(parity.ghost_commits[0].sha).toBe("deadbeef");
     });
   });
 });

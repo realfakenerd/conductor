@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
-import { ReviewAuditor, type ReviewAuditResult } from "../src/core/review_auditor.ts";
+import { Auditor, type ReviewAuditReport } from "../src/core/auditor.ts";
 import { TrackRepository } from "../src/core/track_repository.ts";
 
-describe("ReviewAuditor Core Seam", () => {
+describe("Auditor.auditReview Consolidation", () => {
   let tempRepo: string;
 
   beforeEach(() => {
@@ -50,8 +50,8 @@ describe("ReviewAuditor Core Seam", () => {
       `# Plan: Test Track\n\n## Phase 1: Core\n- [x] Task: Implement feature without sha\n`
     );
 
-    const auditor = new ReviewAuditor(tempRepo);
-    const result = auditor.audit("test_track_20261014", { skipTests: true });
+    const auditor = new Auditor(tempRepo);
+    const result: ReviewAuditReport = auditor.auditReview("test_track_20261014", { skipTests: true });
 
     expect(result.valid).toBe(false);
     expect(result.plan_compliance.missing_shas.length).toBeGreaterThan(0);
@@ -74,8 +74,8 @@ describe("ReviewAuditor Core Seam", () => {
       `# Plan: Test Track\n\n## Phase 1: Core\n- [x] Task: Implement feature [${sha.slice(0, 7)}]\n`
     );
 
-    const auditor = new ReviewAuditor(tempRepo);
-    const result = auditor.audit("test_track_20261014", {
+    const auditor = new Auditor(tempRepo);
+    const result: ReviewAuditReport = auditor.auditReview("test_track_20261014", {
       testCommand: "true", // simulated passing test
     });
 
@@ -94,8 +94,8 @@ describe("ReviewAuditor Core Seam", () => {
       `# Plan: Test Track\n\n## Phase 1: Core\n- [ ] Task: Pending task\n`
     );
 
-    const auditor = new ReviewAuditor(tempRepo);
-    const result = auditor.audit("test_track_20261014", {
+    const auditor = new Auditor(tempRepo);
+    const result: ReviewAuditReport = auditor.auditReview("test_track_20261014", {
       testCommand: "false", // simulated failing test
     });
 

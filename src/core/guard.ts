@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync, chmodSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { IntegrityAuditor } from "./integrity_auditor.ts";
+import { Auditor } from "./auditor.ts";
 import { type GitAdapter, SystemGitAdapter } from "./git_adapter.ts";
 
 const HOOK_SIGNATURE = "# --- conductor guard ---";
@@ -109,29 +109,8 @@ export function uninstallPreCommitGuard(
 
 export function checkPreCommitGuard(
   rootDir: string = ".",
-  _gitAdapter?: GitAdapter
+  gitAdapter?: GitAdapter
 ): GuardCheckResult {
-  const auditor = new IntegrityAuditor(rootDir);
-  const audit = auditor.audit();
-
-  const errors: string[] = [];
-  if (audit.missing_links.length > 0) {
-    errors.push(`Missing handshake index links: ${audit.missing_links.join(", ")}`);
-  }
-  if (audit.broken_tracks.length > 0) {
-    errors.push(`Broken tracks without workspaces: ${audit.broken_tracks.join(", ")}`);
-  }
-
-  if (errors.length > 0) {
-    return {
-      valid: false,
-      message: "Pre-commit guard audit failed.",
-      errors,
-    };
-  }
-
-  return {
-    valid: true,
-    message: "Pre-commit guard audit passed. Integrity verified.",
-  };
+  const auditor = new Auditor(rootDir, gitAdapter);
+  return auditor.auditGuard();
 }

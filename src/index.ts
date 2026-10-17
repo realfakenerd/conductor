@@ -5,9 +5,20 @@ export {
 } from "./core/engine.ts";
 
 export { TrackRepository } from "./core/track_repository.ts";
-export { Auditor } from "./core/auditor.ts";
-export { IntegrityAuditor, type AuditResult, type LinkAuditItem, type TrackAuditItem } from "./core/integrity_auditor.ts";
-export { ReviewAuditor, type TrackReviewAuditResult } from "./core/review_auditor.ts";
+export {
+  Auditor,
+  type WorkspaceAuditReport,
+  type ReviewAuditReport,
+  type GuardAuditReport,
+  type WorkspaceAuditResult,
+  type ReviewAuditResult,
+  type TrackReviewAuditResult,
+  type AuditResult,
+  type BrokenTrack,
+  type GhostCommit,
+  type ReviewAuditOptions,
+  type TrackParityResult,
+} from "./core/auditor.ts";
 export { PlanDocument } from "./core/plan_document.ts";
 export { AgentAdapter, type AgentDefinition, type SyncOptions } from "./core/agent_adapter.ts";
 export { AdrRepository, type AdrIndexEntry } from "./core/adr_repository.ts";

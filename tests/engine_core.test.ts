@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TrackRepository } from "../src/core/track_repository.ts";
 import { PlanDocument } from "../src/core/plan_document.ts";
-import { IntegrityAuditor } from "../src/core/integrity_auditor.ts";
+import { Auditor } from "../src/core/auditor.ts";
 import { determineResumption } from "../src/core/resume.ts";
 
 describe("TypeScript Engine Core", () => {
@@ -229,13 +229,13 @@ describe("TypeScript Engine Core", () => {
   });
 
 
-  describe("IntegrityAuditor", () => {
+  describe("Auditor", () => {
     it("should validate handshake links and track workspace parity", () => {
       const root = mkdtempSync(join(tmpdir(), "cond-audit-test-"));
       const conductorDir = join(root, "conductor");
       mkdirSync(conductorDir, { recursive: true });
 
-      const auditor = new IntegrityAuditor(root);
+      const auditor = new Auditor(root);
       // Missing index.md
       const missingRes = auditor.audit();
       expect(missingRes.valid).toBe(false);

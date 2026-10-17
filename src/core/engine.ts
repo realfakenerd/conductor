@@ -35,8 +35,12 @@ import type {
   ProjectStatus,
   TrackStatus,
 } from "./types.ts";
-import type { AuditResult } from "./integrity_auditor.ts";
-import type { TrackReviewAuditResult } from "./review_auditor.ts";
+import type {
+  WorkspaceAuditReport,
+  ReviewAuditReport,
+  GuardAuditReport,
+  ReviewAuditOptions,
+} from "./auditor.ts";
 
 export interface InstallSkillOptions {
   name: string;
@@ -144,15 +148,26 @@ export class ConductorEngine {
 
   // --- Workspace & Track Auditing ---
 
-  auditWorkspace(fast: boolean = false): AuditResult {
-    return this.auditor.auditWorkspace(fast);
+  auditWorkspace(options?: { fast?: boolean } | boolean): WorkspaceAuditReport {
+    return this.auditor.auditWorkspace(options);
+  }
+
+  auditReview(
+    trackId?: string | null,
+    options?: ReviewAuditOptions
+  ): ReviewAuditReport {
+    return this.auditor.auditReview(trackId, options);
   }
 
   auditTrackReview(
     trackId?: string | null,
-    options?: { skipTests?: boolean; testCommand?: string }
-  ): TrackReviewAuditResult {
-    return this.auditor.auditTrackReview(trackId, options);
+    options?: ReviewAuditOptions
+  ): ReviewAuditReport {
+    return this.auditor.auditReview(trackId, options);
+  }
+
+  auditGuard(command?: string): GuardAuditReport {
+    return this.auditor.auditGuard(command);
   }
 
   // --- Skills ---
@@ -230,8 +245,8 @@ export class ConductorEngine {
 
   // --- Guard & Worktrees ---
 
-  checkGuard(): PreCommitCheckResult {
-    return checkPreCommitGuard(this.rootDir);
+  checkGuard(command?: string): GuardAuditReport {
+    return this.auditor.auditGuard(command);
   }
 
   installGuard(): { installed: boolean; path: string; message: string } {
