@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync, chmodSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { IntegrityAuditor } from "./integrity_auditor.ts";
+import { type GitAdapter, SystemGitAdapter } from "./git_adapter.ts";
 
 const HOOK_SIGNATURE = "# --- conductor guard ---";
 const HOOK_SCRIPT = `
@@ -26,7 +27,32 @@ export interface GuardCheckResult {
   errors?: string[];
 }
 
-export function installPreCommitGuard(rootDir: string = "."): GuardInstallResult {
+export class Guard {
+  private rootDir: string;
+  private gitAdapter: GitAdapter;
+
+  constructor(rootDir: string = ".", gitAdapter?: GitAdapter) {
+    this.rootDir = rootDir;
+    this.gitAdapter = gitAdapter || new SystemGitAdapter(rootDir);
+  }
+
+  install(): GuardInstallResult {
+    return installPreCommitGuard(this.rootDir, this.gitAdapter);
+  }
+
+  uninstall(): GuardUninstallResult {
+    return uninstallPreCommitGuard(this.rootDir, this.gitAdapter);
+  }
+
+  check(): GuardCheckResult {
+    return checkPreCommitGuard(this.rootDir, this.gitAdapter);
+  }
+}
+
+export function installPreCommitGuard(
+  rootDir: string = ".",
+  _gitAdapter?: GitAdapter
+): GuardInstallResult {
   const hooksDir = join(rootDir, ".git", "hooks");
   const hookPath = join(hooksDir, "pre-commit");
 
@@ -55,7 +81,10 @@ export function installPreCommitGuard(rootDir: string = "."): GuardInstallResult
   return { installed: true, hook_path: hookPath };
 }
 
-export function uninstallPreCommitGuard(rootDir: string = "."): GuardUninstallResult {
+export function uninstallPreCommitGuard(
+  rootDir: string = ".",
+  _gitAdapter?: GitAdapter
+): GuardUninstallResult {
   const hookPath = join(rootDir, ".git", "hooks", "pre-commit");
   if (!existsSync(hookPath)) {
     return { uninstalled: true, hook_path: hookPath };
@@ -78,7 +107,10 @@ export function uninstallPreCommitGuard(rootDir: string = "."): GuardUninstallRe
   return { uninstalled: true, hook_path: hookPath };
 }
 
-export function checkPreCommitGuard(rootDir: string = "."): GuardCheckResult {
+export function checkPreCommitGuard(
+  rootDir: string = ".",
+  _gitAdapter?: GitAdapter
+): GuardCheckResult {
   const auditor = new IntegrityAuditor(rootDir);
   const audit = auditor.audit();
 
