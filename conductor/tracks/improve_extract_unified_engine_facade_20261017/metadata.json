@@ -1,0 +1,8 @@
+{
+  "track_id": "improve_extract_unified_engine_facade_20261017",
+  "type": "refactor",
+  "status": "in_progress",
+  "created_at": "2026-10-17T13:54:15.557Z",
+  "updated_at": "2026-10-17T13:58:24.690Z",
+  "description": "Extract Unified Engine Application Facade and Slim Protocol Adapters"
+}
