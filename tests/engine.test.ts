@@ -261,13 +261,41 @@ describe("ConductorEngine Application Facade", () => {
   });
 
   describe("Resumption and MCP Resources Operations", () => {
-    it("coordinates determineResumption", () => {
+    it("coordinates determineResumption across setup states and delegates to auditor", () => {
       const root = mkdtempSync(join(tmpdir(), "cond-engine-resume-"));
+      const conductorDir = join(root, "conductor");
+      mkdirSync(conductorDir, { recursive: true });
       const engine = new ConductorEngine(root);
 
-      const res = engine.determineResumption();
-      expect(res).toHaveProperty("setup_complete");
-      expect(res).toHaveProperty("checklist");
+      // 1. Missing product.md
+      const res1 = engine.determineResumption();
+      expect(res1.setup_complete).toBe(false);
+      expect(res1.checklist["product.md"]).toBe(false);
+      expect(res1.next_step?.step).toBe("Product Definition");
+      expect(res1.next_step?.file).toBe("product.md");
+      expect((engine.auditor as any).determineResumption()).toEqual(res1);
+
+      // 2. Missing product-guidelines.md
+      writeFileSync(join(conductorDir, "product.md"), "# Product");
+      const res2 = engine.determineResumption();
+      expect(res2.setup_complete).toBe(false);
+      expect(res2.checklist["product.md"]).toBe(true);
+      expect(res2.checklist["product-guidelines.md"]).toBe(false);
+      expect(res2.next_step?.step).toBe("Product Guidelines");
+      expect(res2.next_step?.file).toBe("product-guidelines.md");
+
+      // 3. Complete setup
+      writeFileSync(join(conductorDir, "product-guidelines.md"), "# Guidelines");
+      writeFileSync(join(conductorDir, "tech-stack.md"), "# Tech Stack");
+      writeFileSync(join(conductorDir, "code_styleguides"), "# Styleguides");
+      writeFileSync(join(conductorDir, "workflow.md"), "# Workflow");
+      writeFileSync(join(conductorDir, "index.md"), "# Index");
+
+      const res3 = engine.determineResumption();
+      expect(res3.setup_complete).toBe(true);
+      expect(res3.next_step).toBeNull();
+      expect(Object.values(res3.checklist).every(Boolean)).toBe(true);
+      expect((engine.auditor as any).determineResumption()).toEqual(res3);
     });
 
     it("coordinates listResources, resolveResource, listPrompts, and getPrompt", () => {
