@@ -1,10 +1,10 @@
 # Implementation Plan: Extract Unified Engine Application Facade and Slim Protocol Adapters
 
 ## Phase 1: ConductorEngine Application Facade (TDD)
-- [ ] Task: Unit tests for ConductorEngine facade in tests/engine.test.ts
+- [x] Task: Unit tests for ConductorEngine facade in tests/engine.test.ts [9b28fe4]
   - [ ] Write unit tests for track lifecycle, audit, skill, agent, adr, and guard methods on `ConductorEngine`
   - [ ] Verify tests fail before implementation (Red Phase)
-- [ ] Task: Implement ConductorEngine in src/core/engine.ts and export from src/index.ts
+- [x] Task: Implement ConductorEngine in src/core/engine.ts and export from src/index.ts [9b28fe4]
   - [ ] Implement `ConductorEngine` unifying `TrackRepository`, `Auditor`, `SkillScanner`, `SkillRepository`, `AgentAdapter`, `AdrRepository`, `guard`, and `worktree`
   - [ ] Create `src/index.ts` exporting `ConductorEngine` and core types
   - [ ] Verify `tests/engine.test.ts` passes (Green Phase)
@@ -25,3 +25,6 @@
 - [ ] Task: Audit workspace handshake integrity via conductor verify
   - [ ] Execute `bun run conductor verify` and confirm zero broken tracks, ghost commits, or missing links
 - [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+
+
+
