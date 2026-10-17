@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { TrackRepository } from "./track_repository.ts";
-import { AgentAdapter } from "./agent_adapter.ts";
-import { EngineError } from "./types.ts";
+import { TrackRepository } from "../core/track_repository.ts";
+import { AgentAdapter } from "../core/agent_adapter.ts";
+import { EngineError } from "../core/types.ts";
 
 export interface McpResourceDefinition {
   uri: string;
@@ -11,11 +11,15 @@ export interface McpResourceDefinition {
   mimeType: string;
 }
 
+export type McpResource = McpResourceDefinition;
+
 export interface ResolvedResource {
   uri: string;
   mimeType: string;
   text: string;
 }
+
+export type ResolvedMcpResource = ResolvedResource;
 
 export interface McpPromptArgument {
   name: string;
@@ -29,6 +33,8 @@ export interface McpPromptDefinition {
   arguments?: McpPromptArgument[];
 }
 
+export type McpPrompt = McpPromptDefinition;
+
 export interface McpPromptMessage {
   role: "user" | "assistant";
   content: {
@@ -41,6 +47,8 @@ export interface McpPromptResult {
   description?: string;
   messages: McpPromptMessage[];
 }
+
+export type PromptResult = McpPromptResult;
 
 export function listMcpResources(): McpResourceDefinition[] {
   return [

@@ -22,7 +22,7 @@ import {
   type ResolvedMcpResource,
   type McpPrompt,
   type PromptResult,
-} from "./mcp_resources.ts";
+} from "../mcp/resources.ts";
 import { AdrRepository, type AdrIndexEntry } from "./adr_repository.ts";
 import { AgentAdapter, type AgentDefinition, type SyncOptions } from "./agent_adapter.ts";
 import { SkillScanner, type DiscoveredSkill } from "./skill_scanner.ts";
