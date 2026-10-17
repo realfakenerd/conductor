@@ -17,7 +17,7 @@
 - [x] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md) [a5961e9]
 
 ## Phase 2: Deep Auditor Consolidation (TDD)
-- [ ] Task: Unit tests for unified Auditor covering workspace, review, and guard audits
+- [~] Task: Unit tests for unified Auditor covering workspace, review, and guard audits
   - [ ] Expand `tests/auditor.test.ts` with test cases for workspace integrity, git commit verification, and guard enforcement using `MockGitAdapter`
   - [ ] Verify tests fail where new consolidated interfaces are expected (Red Phase)
 - [ ] Task: Consolidate IntegrityAuditor, ReviewAuditor, and Guard into Auditor
@@ -48,5 +48,6 @@
   - [ ] Run complete test suite (`bun test`)
   - [ ] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
 - [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+
 
 
