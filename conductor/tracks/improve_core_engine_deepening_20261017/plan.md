@@ -1,6 +1,6 @@
 # Implementation Plan: Deep Core Engine Consolidation
 
-## Phase 1: Injectable GitAdapter Seam (TDD)
+## Phase 1: Injectable GitAdapter Seam (TDD) [checkpoint: a5961e9]
 - [x] Task: Unit tests for GitAdapter and MockGitAdapter [2f7f923]
   - [ ] Create `tests/git_adapter.test.ts`
   - [ ] Test command execution, status parsing, git notes read/write, and worktree listing
@@ -14,7 +14,7 @@
   - [ ] Update `TrackRepository` constructor to accept optional `GitAdapter` (default to `SystemGitAdapter`)
   - [ ] Update `WorktreeManager` and `Guard` to use `GitAdapter` seam
   - [ ] Run `bun test tests/guard_worktree.test.ts tests/engine_core.test.ts`
-- [ ] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase 1 Verification & Checkpoint (Refer to workflow.md) [a5961e9]
 
 ## Phase 2: Deep Auditor Consolidation (TDD)
 - [ ] Task: Unit tests for unified Auditor covering workspace, review, and guard audits
@@ -48,4 +48,5 @@
   - [ ] Run complete test suite (`bun test`)
   - [ ] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
 - [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+
 
