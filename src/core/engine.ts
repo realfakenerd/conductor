@@ -1,6 +1,5 @@
 import { TrackRepository } from "./track_repository.ts";
-import { Auditor } from "./auditor.ts";
-import { determineResumption, type ResumptionResult } from "./resume.ts";
+import { Auditor, type ResumptionResult } from "./auditor.ts";
 import {
   installPreCommitGuard,
   uninstallPreCommitGuard,
@@ -272,7 +271,7 @@ export class ConductorEngine {
   // --- Resumption ---
 
   determineResumption(): ResumptionResult {
-    return determineResumption(this.rootDir);
+    return this.auditor.determineResumption();
   }
 
   // --- MCP Resources & Prompts ---

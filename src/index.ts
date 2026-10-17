@@ -18,13 +18,15 @@ export {
   type GhostCommit,
   type ReviewAuditOptions,
   type TrackParityResult,
+  determineResumption,
+  type ResumptionResult,
+  type ResumptionStep,
 } from "./core/auditor.ts";
 export { PlanDocument } from "./core/plan_document.ts";
 export { AgentAdapter, type AgentDefinition, type SyncOptions } from "./core/agent_adapter.ts";
 export { AdrRepository, type AdrIndexEntry } from "./core/adr_repository.ts";
 export { SkillRepository, type RegisteredSkill, type SkillManifest } from "./core/skill_repository.ts";
 export { SkillScanner, type DiscoveredSkill } from "./core/skill_scanner.ts";
-export { determineResumption, type ResumptionResult } from "./core/resume.ts";
 export {
   checkPreCommitGuard,
   installPreCommitGuard,

@@ -28,16 +28,17 @@
 - [x] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md) [2cb9d84]
 
 ## Phase 3: Resume State Machine Absorption (TDD)
-- [~] Task: Unit tests for engine resume integration
-  - [ ] Add tests in `tests/engine.test.ts` verifying resumption checks evaluate live auditor reports
-  - [ ] Verify tests fail on missing unified resume behavior (Red Phase)
-- [ ] Task: Absorb resume logic into ConductorEngine and delete resume.ts
-  - [ ] Reconcile static artifact table in `src/core/resume.ts` with `Auditor.auditWorkspace()`
-  - [ ] Move `resume()` implementation into `ConductorEngine`
-  - [ ] Delete `src/core/resume.ts`
-  - [ ] Update `src/cli/index.ts` and `src/mcp/index.ts` to call `engine.resume()`
-  - [ ] Verify all resume tests pass (Green Phase)
+- [x] Task: Unit tests for engine resume integration [11dd341]
+  - [x] Add tests in `tests/engine.test.ts` verifying resumption checks evaluate live auditor reports
+  - [x] Verify tests fail on missing unified resume behavior (Red Phase)
+- [x] Task: Absorb resume logic into ConductorEngine and delete resume.ts [11dd341]
+  - [x] Reconcile static artifact table in `src/core/resume.ts` with `Auditor.auditWorkspace()`
+  - [x] Move `resume()` implementation into `ConductorEngine`
+  - [x] Delete `src/core/resume.ts`
+  - [x] Update `src/cli/index.ts` and `src/mcp/index.ts` to call `engine.resume()`
+  - [x] Verify all resume tests pass (Green Phase)
 - [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+
 
 ## Phase 4: MCP Protocol Decoupling & Full System Verification (TDD)
 - [ ] Task: Relocate MCP resources and schemas to src/mcp/

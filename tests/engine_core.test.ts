@@ -4,8 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TrackRepository } from "../src/core/track_repository.ts";
 import { PlanDocument } from "../src/core/plan_document.ts";
-import { Auditor } from "../src/core/auditor.ts";
-import { determineResumption } from "../src/core/resume.ts";
+import { Auditor, determineResumption } from "../src/core/auditor.ts";
 
 describe("TypeScript Engine Core", () => {
   describe("TrackRepository", () => {
