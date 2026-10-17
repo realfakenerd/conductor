@@ -28,7 +28,7 @@
 - [x] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md) [2cb9d84]
 
 ## Phase 3: Resume State Machine Absorption (TDD)
-- [ ] Task: Unit tests for engine resume integration
+- [~] Task: Unit tests for engine resume integration
   - [ ] Add tests in `tests/engine.test.ts` verifying resumption checks evaluate live auditor reports
   - [ ] Verify tests fail on missing unified resume behavior (Red Phase)
 - [ ] Task: Absorb resume logic into ConductorEngine and delete resume.ts
@@ -48,6 +48,7 @@
   - [ ] Run complete test suite (`bun test`)
   - [ ] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
 - [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+
 
 
 
