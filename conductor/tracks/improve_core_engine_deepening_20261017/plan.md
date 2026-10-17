@@ -41,7 +41,7 @@
 
 
 ## Phase 4: MCP Protocol Decoupling & Full System Verification (TDD)
-- [ ] Task: Relocate MCP resources and schemas to src/mcp/
+- [~] Task: Relocate MCP resources and schemas to src/mcp/
   - [ ] Move `src/core/mcp_resources.ts` to `src/mcp/resources.ts`
   - [ ] Ensure `src/core/` has zero dependencies on `@modelcontextprotocol/sdk`
   - [ ] Update `src/mcp/index.ts` and `tests/mcp_resources_prompts.test.ts`
@@ -49,6 +49,7 @@
   - [ ] Run complete test suite (`bun test`)
   - [ ] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
 - [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+
 
 
 
