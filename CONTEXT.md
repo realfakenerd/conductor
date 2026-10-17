@@ -100,4 +100,16 @@ _Avoid_: "Linter pass", "manual diff check", "review helper".
 The deterministic engine subsystem (`src/core/agent_adapter.ts`, `conductor agent sync`, `conductor agent list`) that parses canonical subagent specifications and compiles host-native tool manifests and permissions for Antigravity, Claude Code, and standalone environments, preventing runtime tool resolution crashes.
 _Avoid_: "Agent wrapper", "prompt converter", "subagent script".
 
+### Git Adapter Seam
+The cohesive in-process port (`GitAdapter`) encapsulating raw Git child process execution, Notes management, and worktree operations behind an injectable interface, isolating core domain logic from OS subprocesses.
+_Avoid_: "Git wrapper", "execSync helper", "shell caller".
+
+### Deep Unified Auditor
+The consolidated verification subsystem (`Auditor`) absorbing `IntegrityAuditor`, `ReviewAuditor`, and `Guard` into a single deep module with dedicated inspection methods (`auditWorkspace`, `auditReview`, `auditGuard`).
+_Avoid_: "Scattered checkers", "multi-auditor scripts", "verification wrappers".
+
+### MCP Transport Layer
+The protocol boundary (`src/mcp/`) isolating MCP JSON-RPC schemas, MIME types, and prompt catalogs from core domain services.
+_Avoid_: "Core protocol leak", "resource helper".
+
 

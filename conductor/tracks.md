@@ -91,3 +91,7 @@
 ---
 - [x] **Track: Extract Unified Engine Application Facade and Slim Protocol Adapters**
   *Link: [./tracks/improve_extract_unified_engine_facade_20261017/index.md](./tracks/improve_extract_unified_engine_facade_20261017/index.md)*
+
+---
+- [~] **Track: Deep Core Engine Consolidation: Injectable GitAdapter, Deep Auditor, Resume Absorption, and MCP Decoupling**
+  *Link: [./tracks/improve_core_engine_deepening_20261017/index.md](./tracks/improve_core_engine_deepening_20261017/index.md)*
