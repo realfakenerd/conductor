@@ -27,7 +27,7 @@
   - [x] Verify `tests/auditor.test.ts` and `tests/review_auditor.test.ts` pass (Green Phase)
 - [x] Task: Phase 2 Verification & Checkpoint (Refer to workflow.md) [2cb9d84]
 
-## Phase 3: Resume State Machine Absorption (TDD)
+## Phase 3: Resume State Machine Absorption (TDD) [checkpoint: 6ea007b]
 - [x] Task: Unit tests for engine resume integration [11dd341]
   - [x] Add tests in `tests/engine.test.ts` verifying resumption checks evaluate live auditor reports
   - [x] Verify tests fail on missing unified resume behavior (Red Phase)
@@ -37,7 +37,7 @@
   - [x] Delete `src/core/resume.ts`
   - [x] Update `src/cli/index.ts` and `src/mcp/index.ts` to call `engine.resume()`
   - [x] Verify all resume tests pass (Green Phase)
-- [ ] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md) [6ea007b]
 
 
 ## Phase 4: MCP Protocol Decoupling & Full System Verification (TDD)
@@ -49,6 +49,7 @@
   - [ ] Run complete test suite (`bun test`)
   - [ ] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
 - [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+
 
 
 
