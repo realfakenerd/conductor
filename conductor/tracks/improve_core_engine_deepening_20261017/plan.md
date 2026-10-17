@@ -1,7 +1,7 @@
 # Implementation Plan: Deep Core Engine Consolidation
 
 ## Phase 1: Injectable GitAdapter Seam (TDD)
-- [ ] Task: Unit tests for GitAdapter and MockGitAdapter
+- [~] Task: Unit tests for GitAdapter and MockGitAdapter
   - [ ] Create `tests/git_adapter.test.ts`
   - [ ] Test command execution, status parsing, git notes read/write, and worktree listing
   - [ ] Verify tests fail (Red Phase)
@@ -48,3 +48,4 @@
   - [ ] Run complete test suite (`bun test`)
   - [ ] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
 - [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+
