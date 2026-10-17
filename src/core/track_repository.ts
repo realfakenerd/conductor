@@ -1,6 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
 import {
   EngineError,
   type TrackInfo,
@@ -11,18 +10,21 @@ import {
   type ActiveTrackSummary,
 } from "./types.ts";
 import { PlanDocument } from "./plan_document.ts";
+import { type GitAdapter, SystemGitAdapter } from "./git_adapter.ts";
 
 export class TrackRepository {
   private rootDir: string;
   private conductorDir: string;
   private tracksDir: string;
   private registryPath: string;
+  private gitAdapter: GitAdapter;
 
-  constructor(rootDir: string = ".") {
+  constructor(rootDir: string = ".", gitAdapter?: GitAdapter) {
     this.rootDir = rootDir;
     this.conductorDir = join(this.rootDir, "conductor");
     this.tracksDir = join(this.conductorDir, "tracks");
     this.registryPath = join(this.conductorDir, "tracks.md");
+    this.gitAdapter = gitAdapter || new SystemGitAdapter(rootDir);
   }
 
   listTracks(): TrackInfo[] {
@@ -314,7 +316,8 @@ export class TrackRepository {
     taskName: string,
     summary: string,
     files?: string | null,
-    rootDir: string = "."
+    rootDir: string = ".",
+    gitAdapter?: GitAdapter
   ): boolean {
     let noteContent = `Task: ${taskName}\nSummary: ${summary}`;
     if (files) {
@@ -322,11 +325,9 @@ export class TrackRepository {
     }
 
     try {
-      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteContent, commitSha], {
-        cwd: rootDir,
-        encoding: "utf-8",
-      });
-      return res.status === 0;
+      const adapter = gitAdapter || new SystemGitAdapter(rootDir);
+      adapter.attachNote(commitSha, noteContent);
+      return true;
     } catch {
       return false;
     }
@@ -337,7 +338,8 @@ export class TrackRepository {
     phaseName: string,
     reportFile?: string | null,
     summary?: string | null,
-    rootDir: string = "."
+    rootDir: string = ".",
+    gitAdapter?: GitAdapter
   ): boolean {
     let noteBody = `Phase Checkpoint: ${phaseName}`;
     if (reportFile && existsSync(reportFile)) {
@@ -347,11 +349,9 @@ export class TrackRepository {
     }
 
     try {
-      const res = spawnSync("git", ["notes", "add", "-f", "-m", noteBody, commitSha], {
-        cwd: rootDir,
-        encoding: "utf-8",
-      });
-      return res.status === 0;
+      const adapter = gitAdapter || new SystemGitAdapter(rootDir);
+      adapter.attachNote(commitSha, noteBody);
+      return true;
     } catch {
       return false;
     }
@@ -363,7 +363,7 @@ export class TrackRepository {
     summary: string,
     files?: string | null
   ): boolean {
-    return TrackRepository.attachGitNote(commitSha, taskName, summary, files, this.rootDir);
+    return TrackRepository.attachGitNote(commitSha, taskName, summary, files, this.rootDir, this.gitAdapter);
   }
 
   attachPhaseCheckpointNote(
@@ -377,7 +377,8 @@ export class TrackRepository {
       phaseName,
       reportFile,
       summary,
-      this.rootDir
+      this.rootDir,
+      this.gitAdapter
     );
   }
 
@@ -387,12 +388,11 @@ export class TrackRepository {
     commitSha: string,
     notePayload?: { summary?: string; files?: string | null }
   ): { updated: boolean; noteAttached: boolean } {
-    const noteAttached = TrackRepository.attachGitNote(
+    const noteAttached = this.attachGitNote(
       commitSha,
       taskName,
       notePayload?.summary || "",
-      notePayload?.files,
-      this.rootDir
+      notePayload?.files
     );
 
     const doc = this.getPlan(trackId);
@@ -408,12 +408,11 @@ export class TrackRepository {
     checkpointSha: string,
     notePayload?: { summary?: string | null; reportFile?: string | null; report?: string | null }
   ): { updated: boolean; noteAttached: boolean } {
-    const noteAttached = TrackRepository.attachPhaseCheckpointNote(
+    const noteAttached = this.attachPhaseCheckpointNote(
       checkpointSha,
       phaseName,
       notePayload?.reportFile || notePayload?.report,
-      notePayload?.summary,
-      this.rootDir
+      notePayload?.summary
     );
 
     const doc = this.getPlan(trackId);

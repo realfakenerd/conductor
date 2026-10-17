@@ -18,15 +18,30 @@ export {
   checkPreCommitGuard,
   installPreCommitGuard,
   uninstallPreCommitGuard,
+  Guard,
+  type GuardCheckResult,
+  type GuardInstallResult,
+  type GuardUninstallResult,
   type PreCommitCheckResult,
 } from "./core/guard.ts";
 export {
   createTrackWorktree,
   listTrackWorktrees,
   removeTrackWorktree,
+  WorktreeManager,
   type WorktreeCreateResult,
   type TrackWorktreeEntry,
 } from "./core/worktree.ts";
+export {
+  type GitAdapter,
+  type GitOptions,
+  type GitResult,
+  type GitStatus,
+  type GitStatusFile,
+  type WorktreeEntry,
+  SystemGitAdapter,
+  MockGitAdapter,
+} from "./core/git_adapter.ts";
 export {
   resolveMcpResource,
   listMcpResources,

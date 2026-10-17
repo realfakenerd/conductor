@@ -1,16 +1,16 @@
 # Implementation Plan: Deep Core Engine Consolidation
 
 ## Phase 1: Injectable GitAdapter Seam (TDD)
-- [ ] Task: Unit tests for GitAdapter and MockGitAdapter
+- [x] Task: Unit tests for GitAdapter and MockGitAdapter
   - [ ] Create `tests/git_adapter.test.ts`
   - [ ] Test command execution, status parsing, git notes read/write, and worktree listing
   - [ ] Verify tests fail (Red Phase)
-- [ ] Task: Implement GitAdapter, SystemGitAdapter, and MockGitAdapter in src/core/git_adapter.ts
+- [x] Task: Implement GitAdapter, SystemGitAdapter, and MockGitAdapter in src/core/git_adapter.ts
   - [ ] Implement `GitAdapter` interface with typed execution and error handling
   - [ ] Implement `SystemGitAdapter` using `spawnSync` with timeout guards
   - [ ] Implement `MockGitAdapter` with stateful in-memory notes and status maps
   - [ ] Verify `tests/git_adapter.test.ts` passes (Green Phase)
-- [ ] Task: Refactor TrackRepository, WorktreeManager, and Guard to accept GitAdapter
+- [x] Task: Refactor TrackRepository, WorktreeManager, and Guard to accept GitAdapter
   - [ ] Update `TrackRepository` constructor to accept optional `GitAdapter` (default to `SystemGitAdapter`)
   - [ ] Update `WorktreeManager` and `Guard` to use `GitAdapter` seam
   - [ ] Run `bun test tests/guard_worktree.test.ts tests/engine_core.test.ts`
@@ -48,3 +48,7 @@
   - [ ] Run complete test suite (`bun test`)
   - [ ] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
 - [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+
+
+
+
