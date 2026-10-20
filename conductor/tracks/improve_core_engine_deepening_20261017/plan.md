@@ -40,7 +40,7 @@
 - [x] Task: Phase 3 Verification & Checkpoint (Refer to workflow.md) [6ea007b]
 
 
-## Phase 4: MCP Protocol Decoupling & Full System Verification (TDD)
+## Phase 4: MCP Protocol Decoupling & Full System Verification (TDD) [checkpoint: e940bff]
 - [x] Task: Relocate MCP resources and schemas to src/mcp/ [4f035cc]
   - [x] Move `src/core/mcp_resources.ts` to `src/mcp/resources.ts`
   - [x] Ensure `src/core/` has zero dependencies on `@modelcontextprotocol/sdk`
@@ -48,7 +48,8 @@
 - [x] Task: Full system regression verification [4f035cc]
   - [x] Run complete test suite (`bun test`)
   - [x] Execute `bun run conductor verify` to confirm workspace handshake and track integrity
-- [ ] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase 4 Verification & Checkpoint (Refer to workflow.md) [e940bff]
+
 
 
 
