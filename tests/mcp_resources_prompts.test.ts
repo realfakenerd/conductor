@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createConductorMcpServer } from "../src/mcp/index.ts";
-import { resolveMcpResource, listMcpResources, listMcpPrompts, getMcpPrompt } from "../src/core/mcp_resources.ts";
+import { resolveMcpResource, listMcpResources, listMcpPrompts, getMcpPrompt } from "../src/mcp/resources.ts";
 
 describe("MCP Resources & Prompts", () => {
   it("should resolve core conductor resources directly via resolver", () => {

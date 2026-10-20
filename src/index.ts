@@ -64,7 +64,13 @@ export {
   type ResolvedMcpResource,
   type McpPrompt,
   type PromptResult,
-} from "./core/mcp_resources.ts";
+  type McpResourceDefinition,
+  type ResolvedResource,
+  type McpPromptArgument,
+  type McpPromptDefinition,
+  type McpPromptMessage,
+  type McpPromptResult,
+} from "./mcp/resources.ts";
 export {
   EngineError,
   type TrackStatus,

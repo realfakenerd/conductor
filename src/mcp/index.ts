@@ -9,6 +9,12 @@ import {
   GetPromptRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { ConductorEngine } from "../core/engine.ts";
+import {
+  listMcpResources,
+  resolveMcpResource,
+  listMcpPrompts,
+  getMcpPrompt,
+} from "./resources.ts";
 
 export function createConductorMcpServer(defaultRootDir: string = ".") {
   const defaultEngine = new ConductorEngine(defaultRootDir);
