@@ -9,6 +9,7 @@
   "scripts": {
     "conductor": "bun run src/cli/index.ts",
     "mcp": "bun run src/mcp/index.ts",
+    "check": "bun x tsc --noEmit",
     "test": "bun test"
   },
   "dependencies": {

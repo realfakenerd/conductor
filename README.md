@@ -77,11 +77,16 @@ If you want to isolate Conductor strictly inside a specific Git project:
 
 #### End-User Installation
 
-Register the marketplace repository and install the Conductor plugin directly in
-your Claude Code session:
+Install the Conductor plugin directly in your Claude Code session:
 
 ```bash
-/plugin marketplace add gemini-cli-extensions/conductor
+/plugin install conductor --marketplace realfakenerd/conductor
+```
+
+Alternatively, add the marketplace first and install:
+
+```bash
+/plugin marketplace add realfakenerd/conductor
 /plugin install conductor
 ```
 

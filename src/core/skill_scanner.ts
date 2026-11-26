@@ -21,6 +21,8 @@ export interface SkillCandidate {
   matchedSignals: string[];
 }
 
+export type DiscoveredSkill = SkillCandidate;
+
 export interface ProjectProfile {
   ecosystems: string[];
   dependencies: string[];

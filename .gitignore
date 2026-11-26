@@ -210,5 +210,6 @@ __marimo__/
 # Conductor
 tmp/
 skills/*-workspace/
+*.tsbuildinfo
 
 .gemini/

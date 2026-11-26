@@ -5,6 +5,8 @@ import {
   uninstallPreCommitGuard,
   checkPreCommitGuard,
   type PreCommitCheckResult,
+  type GuardInstallResult,
+  type GuardUninstallResult,
 } from "./guard.ts";
 import {
   createTrackWorktree,
@@ -24,7 +26,7 @@ import {
   type PromptResult,
 } from "../mcp/resources.ts";
 import { AdrRepository, type AdrIndexEntry } from "./adr_repository.ts";
-import { AgentAdapter, type AgentDefinition, type SyncOptions } from "./agent_adapter.ts";
+import { AgentAdapter, type AgentDefinition, type SyncOptions, type SyncResult } from "./agent_adapter.ts";
 import { SkillScanner, type DiscoveredSkill } from "./skill_scanner.ts";
 import { SkillRepository, type RegisteredSkill } from "./skill_repository.ts";
 import type {
@@ -33,6 +35,7 @@ import type {
   ResolveTrackResult,
   ProjectStatus,
   TrackStatus,
+  InitTrackResult,
 } from "./types.ts";
 import type {
   WorkspaceAuditReport,
@@ -82,7 +85,7 @@ export class ConductorEngine {
 
   // --- Track Lifecycle ---
 
-  initTrack(trackId: string, type: string = "feature", description: string = "New Track"): TrackMetadata {
+  initTrack(trackId: string, type: string = "feature", description: string = "New Track"): InitTrackResult {
     return this.trackRepo.initTrack(trackId, type, description);
   }
 
@@ -110,7 +113,7 @@ export class ConductorEngine {
     return this.trackRepo.listTracks();
   }
 
-  getTrack(trackId: string): TrackInfo | undefined {
+  getTrack(trackId: string): TrackInfo | null {
     return this.trackRepo.getTrack(trackId);
   }
 
@@ -217,7 +220,7 @@ export class ConductorEngine {
     return this.agentAdapter.listAgents();
   }
 
-  syncAgents(options?: SyncOptions): { synced: string[]; errors: string[] } {
+  syncAgents(options?: SyncOptions): SyncResult {
     return this.agentAdapter.syncAgents(options);
   }
 
@@ -248,11 +251,11 @@ export class ConductorEngine {
     return this.auditor.auditGuard(command);
   }
 
-  installGuard(): { installed: boolean; path: string; message: string } {
+  installGuard(): GuardInstallResult {
     return installPreCommitGuard(this.rootDir);
   }
 
-  uninstallGuard(): { uninstalled: boolean; message: string } {
+  uninstallGuard(): GuardUninstallResult {
     return uninstallPreCommitGuard(this.rootDir);
   }
 

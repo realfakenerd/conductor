@@ -17,7 +17,7 @@ Adhere strictly to the invariant operational standards, tool validation gates, p
 
 Verify project context using the Conductor Engine:
 
-1.  **Verify Handshake:** Execute `bun run conductor verify`.
+1.  **Verify Handshake:** Execute `<cli> verify`.
     -   **If Invalid or Missing:** Announce the missing file or broken links, and ask the user using a **Yes/No question** if they would like to run setup to initialize or repair the environment.
     -   **If Valid:** Proceed directly to Track Initialization.
 
@@ -103,8 +103,8 @@ Transform track specification from flat Q&A into a relentless, context-grounded 
 ### 2.4 Interactive Skill Recommendation
 
 1.  **Analyze Needs & Trust Model:**
-    -   Execute `bun run conductor skill discover --json` (or MCP tool `conductor_skill_discover`) to detect capabilities matching `spec.md` and project dependencies.
-    -   Check registered skills in `conductor/skills.json` via `bun run conductor skill list --json`.
+    -   Execute `<cli> skill discover --json` (or MCP tool `conductor_skill_discover`) to detect capabilities matching `spec.md` and project dependencies.
+    -   Check registered skills in `conductor/skills.json` via `<cli> skill list --json`.
     -   Identify any relevant skills that are NOT yet installed.
     -   **Trust Assessment:** Note the `Party` status (1p or 3p) for each identified skill.
 
@@ -116,7 +116,7 @@ Transform track specification from flat Q&A into a relentless, context-grounded 
     -   **User Approval:** Ask the user to select which recommended skills they would like to install using a **multiple-choice question**.
     -   **Execute Installation:** Register and install the selected skill using the Conductor Engine:
         ```bash
-        bun run conductor skill install <skill_name> --party <1p|3p> --sha <commit_sha>
+        <cli> skill install <skill_name> --party <1p|3p> --sha <commit_sha>
         ```
     -   **Plan-Bound Task Tagging:** When generating or revising `plan.md`, bind required skills to relevant tasks using metadata markers:
         `- [ ] Task: <task_name> [skills: <skill_name>]`
@@ -137,7 +137,7 @@ Transform track specification from flat Q&A into a relentless, context-grounded 
     -   Generate a unique Track ID (e.g., `shortname_YYYYMMDD`).
     -   Execute the engine command to scaffold the workspace, metadata, registry entry, and handshake:
         ```bash
-        bun run conductor track init <track_id> --type <type> --description "<track_description>"
+        <cli> track init <track_id> --type <type> --description "<track_description>"
         ```
 
 3.  **Write Track Documents:**

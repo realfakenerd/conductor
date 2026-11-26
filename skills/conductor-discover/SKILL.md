@@ -20,7 +20,7 @@ Whenever rendering choices or gathering user decisions, you MUST strictly use th
 
 Before discovering opportunities, verify project context and ground in domain language:
 
-1. **Verify Handshake:** Execute `bun run conductor verify`. If invalid or missing, pause and offer to run `conductor-setup`.
+1. **Verify Handshake:** Execute `<cli> verify`. If invalid or missing, pause and offer to run `conductor-setup`.
 2. **Domain Language & Context:**
    - Read `CONTEXT.md` (or `GLOSSARY.md`) to adopt canonical domain language.
    - Read `conductor/product.md` and `conductor/product-guidelines.md` to identify core objectives and principles.
@@ -95,7 +95,7 @@ Transform the selected proposal directly into an executable Conductor track:
    - Generate unique track ID: `feature_<candidate_slug>_YYYYMMDD`.
    - Execute:
      ```bash
-     bun run conductor track init <track_id> --type feature --description "<candidate_title>"
+     <cli> track init <track_id> --type feature --description "<candidate_title>"
      ```
 3. **Write Track Artifacts**:
    - Write `spec.md` synthesizing overview, functional requirements, and acceptance criteria.

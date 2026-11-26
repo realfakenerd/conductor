@@ -27,6 +27,8 @@ export interface GuardCheckResult {
   errors?: string[];
 }
 
+export type PreCommitCheckResult = GuardCheckResult;
+
 export class Guard {
   private rootDir: string;
   private gitAdapter: GitAdapter;

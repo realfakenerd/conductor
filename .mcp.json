@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "conductor": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["run", "${CLAUDE_PLUGIN_ROOT}/src/mcp/index.ts"]
+    }
+  }
+}

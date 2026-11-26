@@ -12,6 +12,7 @@ These invariant standards govern agent behavior during any Conductor skill execu
 - **Tool Validation**: Validate the success of every tool call. If a command fails, review the error, attempt to self-correct once, or halt and request guidance.
 - **Path Integrity**: Always use relative paths starting from the project root (e.g., `conductor/product.md`, `conductor/tracks/`).
 - **Project Root Constraint**: Treat the current working directory as the project root. All Conductor artifacts must reside within `conductor/` in the current project root.
+- **CLI Invocation (`<cli>`)**: Skills write `<cli> <cmd> [args]` for the Conductor CLI. Prefer the matching `conductor_*` MCP tool when one exists. Otherwise expand `<cli>` to `bun run --cwd <conductor_repo> conductor` and append `--root-dir "$PWD"` to target the current project. `<conductor_repo>` is the plugin root (`${CLAUDE_PLUGIN_ROOT}`, e.g. `~/Projects/conductor`). Example: `bun run --cwd ~/Projects/conductor conductor verify --root-dir "$PWD"`. Run it from the project root; do not run `bun run conductor` in the project itself.
 - **Strategic Transparency**: Before creating or modifying core infrastructure, explain the strategic "Why" behind the scaffolding to guide the user.
 
 ## 2. Interaction Protocol & Question Modalities

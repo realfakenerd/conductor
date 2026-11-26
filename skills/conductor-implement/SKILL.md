@@ -17,7 +17,7 @@ Adhere strictly to the invariant operational standards, tool validation gates, p
 
 Verify project context using the Conductor Engine:
 
-1.  **Verify Handshake:** Execute `bun run conductor verify`.
+1.  **Verify Handshake:** Execute `<cli> verify`.
     -   **If Invalid or Missing:** Announce the missing file or broken links, and ask the user using a **Yes/No question** if they would like to run setup to initialize or repair the environment.
     -   **If Valid:** Proceed directly to Track Selection.
 
@@ -30,11 +30,11 @@ Adhere to this sequence to identify and select the track to be implemented.
 1.  **Resolve Track:**
     -   If the user provided a track name or query in their request:
         ```bash
-        bun run conductor track resolve --query "<query>" --json
+        <cli> track resolve --query "<query>" --json
         ```
     -   If no track name was provided:
         ```bash
-        bun run conductor track resolve --json
+        <cli> track resolve --json
         ```
 
 2.  **Handle Resolution Status:**
@@ -55,7 +55,7 @@ Adhere to this sequence to execute the selected track.
 2.  **Update Status to 'In Progress':**
     -   Before beginning any work, advance the track to in-progress using the engine:
         ```bash
-        bun run conductor track start <track_id>
+        <cli> track start <track_id>
         ```
     -   Stage files and commit: `chore(conductor): Mark track '<track_description>' as in progress`.
 
@@ -65,20 +65,20 @@ Adhere to this sequence to execute the selected track.
     -   If you fail to read any of these files, halt and inform the user.
     -   Check for installed skills in `.agents/skills/` and `~/.agents/extensions/conductor/skills/`. If relevant skills are found, activate them and prioritize their guidelines.
 
-    -   **Subagent Delegation Invariant**: Whenever `invoke_subagent` is available, orchestrator agents MUST delegate each task execution to the specialized `conductor-worker` subagent in an isolated git worktree sandbox created via `conductor_worktree_create`. If the task in `plan.md` contains `[skills: ...]`, compile and inject the target skill instructions via `bun run conductor skill inject <skill_name> --agent conductor-worker` directly into the worker's prompt payload. The orchestrator receives a terse receipt upon completion, keeping the main context clean.
+    -   **Subagent Delegation Invariant**: Whenever `invoke_subagent` is available, orchestrator agents MUST delegate each task execution to the specialized `conductor-worker` subagent in an isolated git worktree sandbox created via `conductor_worktree_create`. If the task in `plan.md` contains `[skills: ...]`, compile and inject the target skill instructions via `<cli> skill inject <skill_name> --agent conductor-worker` directly into the worker's prompt payload. The orchestrator receives a terse receipt upon completion, keeping the main context clean.
     -   **Inline Fallback (if invoke_subagent absent)**:
 
         -   Loop through each task in the track's **Implementation Plan** one by one.
         -   **Start Task:** Execute the engine to advance the task to in-progress:
         ```bash
-        bun run conductor track advance <track_id> --task "<task_name>" --status in_progress
+        <cli> track advance <track_id> --task "<task_name>" --status in_progress
         ```
         Stage `plan.md` and commit: `conductor(plan): Mark task '<task_name>' as in progress`.
     -   **Implement & Test:** Follow the **Workflow** file (Red-Green-Refactor TDD).
     -   **Commit Code Changes:** Commit implementation changes and obtain the `<commit_sha>`.
     -   **Finish Task Atomically:** Execute the engine's `track finish` seam to atomically attach the verification git note and advance the task to done in `plan.md`:
         ```bash
-        bun run conductor track finish <track_id> --task "<task_name>" --sha <commit_sha> --summary "<summary>" --files "<files>"
+        <cli> track finish <track_id> --task "<task_name>" --sha <commit_sha> --summary "<summary>" --files "<files>"
         ```
         Stage `plan.md` and commit: `conductor(plan): Mark task '<task_name>' as complete`.
 
@@ -88,14 +88,14 @@ Adhere to this sequence to execute the selected track.
     -   Present actionable manual verification plan to the user and obtain confirmation.
     -   Execute the engine's `track checkpoint` seam to record the phase checkpoint and attach the auditable verification git note:
         ```bash
-        bun run conductor track checkpoint <track_id> --phase "<phase_name>" --sha <last_commit_sha> --summary "<verification_summary>"
+        <cli> track checkpoint <track_id> --phase "<phase_name>" --sha <last_commit_sha> --summary "<verification_summary>"
         ```
         Stage `plan.md` and commit: `conductor(plan): Mark phase '<phase_name>' as complete`.
 
 6.  **Finalize Track:**
     -   After all tasks are completed, execute the engine to mark the track complete:
         ```bash
-        bun run conductor track complete <track_id>
+        <cli> track complete <track_id>
         ```
     -   Stage registry and metadata: `git add conductor/tracks.md conductor/tracks/<track_id>/metadata.json`
     -   Commit: `chore(conductor): Mark track '<track_description>' as complete`.

@@ -62,6 +62,12 @@ export interface CompileOptions {
   excludeMcpTool?: boolean;
 }
 
+export interface SyncOptions {
+  host?: "antigravity" | "claude" | "all";
+  targetDir?: string;
+  compileOptions?: CompileOptions;
+}
+
 export class AgentAdapter {
   private rootDir: string;
   private defaultAgentsDir: string;
@@ -233,11 +239,7 @@ export class AgentAdapter {
   }
 
 
-  public syncAgents(options?: {
-    host?: "antigravity" | "claude" | "all";
-    targetDir?: string;
-    compileOptions?: CompileOptions;
-  }): SyncResult {
+  public syncAgents(options?: SyncOptions): SyncResult {
     const host = options?.host || "antigravity";
     const targetDir = options?.targetDir || join(this.rootDir, "agents");
     if (!existsSync(targetDir)) {

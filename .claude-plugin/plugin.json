@@ -1,0 +1,20 @@
+{
+  "name": "conductor",
+  "version": "1.2.0",
+  "description": "Conductor is a set of modular AI agent skills for Claude Code and Antigravity that enables Spec-Driven Development.",
+  "author": {
+    "name": "Lucas Augusto Ouverney",
+    "url": "https://github.com/realfakenerd/conductor"
+  },
+  "homepage": "https://github.com/realfakenerd/conductor",
+  "repository": "https://github.com/realfakenerd/conductor",
+  "license": "MIT",
+  "keywords": [
+    "conductor",
+    "spec-driven-development",
+    "skills",
+    "agents",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json"
+}

@@ -27,7 +27,7 @@ Execute `git status --porcelain`.
 1. Verify `conductor/index.md` exists.
    - If missing: Inform the user that the workspace is not yet initialized with Conductor. Recommend running `conductor-setup` instead and **HALT**.
 2. Run integrity verification:
-   `bun run conductor verify` (or MCP tool `conductor_verify`).
+   `<cli> verify` (or MCP tool `conductor_verify`).
    Record missing links, broken tracks, or ghost commits as the pre-update baseline.
 
 ### 1.3 Scan Installed Artifacts
@@ -45,7 +45,7 @@ Inspect existing artifacts in the workspace:
 - **Local Agent Rules**:
   - Check whether `rules/conductor_standards.md` or `rules/conductor_antigravity.md` exist and need synchronization.
 - **Tracks Registry (`conductor/tracks.md`) & Tracks (`conductor/tracks/`)**:
-  - Check tracks schema and status parsing via `bun run conductor list --json`.
+  - Check tracks schema and status parsing via `<cli> list --json`.
 
 ---
 
@@ -109,14 +109,14 @@ If the workspace maintains local agent rules in `rules/`:
 After applying updates, you MUST validate the workspace integrity:
 
 1. **Integrity Audit**:
-   Run `bun run conductor verify`.
+   Run `<cli> verify`.
    - Ensure `valid: true` and `missing_links: []`.
    - If any missing links are reported, resolve them immediately.
 2. **Status Check**:
-   Run `bun run conductor status --json`.
+   Run `<cli> status --json`.
    - Ensure the track repository and active track parse cleanly without schema errors.
 3. **Resumption Check**:
-   Run `bun run conductor resume`.
+   Run `<cli> resume`.
    - Ensure `setup_complete: true`.
 
 ---

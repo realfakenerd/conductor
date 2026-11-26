@@ -11,6 +11,8 @@ export interface AdrEntry {
   linked_tracks: string[];
 }
 
+export type AdrIndexEntry = AdrEntry;
+
 export interface AdrInitOptions {
   status?: string;
   context?: string;

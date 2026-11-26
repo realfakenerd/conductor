@@ -1,5 +1,6 @@
 {
   "name": "conductor",
+  "description": "Conductor is a set of modular AI agent skills and tools for Claude Code and Antigravity that enables Spec-Driven Development.",
   "owner": {
     "name": "Conductor"
   },

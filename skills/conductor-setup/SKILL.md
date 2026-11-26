@@ -33,7 +33,7 @@ Example (for a new project):
 
 ### 1.2 Audit Artifacts & Resumption Check
 
-Run the automated directory resumption script: `bun run conductor resume` 
+Run the automated directory resumption script: `<cli> resume` 
 
 Read the returned JSON object from `stdout`. **Do NOT mention the script name or path to the user.**
 
@@ -153,8 +153,8 @@ Configure the operational rules for the project.
 ### 2.6 Agent Skill Selection (Optional)
 
 1. **Analyze Needs & Trust Model:**
-    - Execute `bun run conductor skill discover --json` (or MCP tool `conductor_skill_discover`) to scan project manifests, `tech-stack.md`, and local/catalog curriculum.
-    - Check already registered project skills via `bun run conductor skill list --json`.
+    - Execute `<cli> skill discover --json` (or MCP tool `conductor_skill_discover`) to scan project manifests, `tech-stack.md`, and local/catalog curriculum.
+    - Check already registered project skills via `<cli> skill list --json`.
     - **Trust Disclosure:** For each recommendation, disclose the `Party` status:
         - **1p (Official):** Present as a verified, official Conductor skill.
         - **3p (Community):** Present as a third-party skill. You MUST warn the user: *"Warning: This is a third-party skill. It will be installed as a frozen version (commit <sha>) for your safety."*
@@ -164,7 +164,7 @@ Configure the operational rules for the project.
     - **User Approval:** Ask the user to select which recommended skills they would like to install using a **multiple-choice question**.
     - **Execute Installation:** Register and install the selected skill using the Conductor Engine:
         ```bash
-        bun run conductor skill install <skill_name> --party <1p|3p> --sha <commit_sha>
+        <cli> skill install <skill_name> --party <1p|3p> --sha <commit_sha>
         ```
     - **Verify:** Confirm that the skill is recorded in `conductor/skills.json` and cataloged in `conductor/skills/index.md`.
     - **If no missing skills found:** Skip this section.

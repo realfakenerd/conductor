@@ -5,6 +5,7 @@ import {
   type TrackInfo,
   type TrackMetadata,
   type TrackStatus,
+  type InitTrackResult,
   type ResolveTrackResult,
   type ProjectStatus,
   type ActiveTrackSummary,
@@ -172,7 +173,7 @@ export class TrackRepository {
     return { status: "all_complete", track: null, candidates: [] };
   }
 
-  initTrack(trackId: string, trackType: string, description: string) {
+  initTrack(trackId: string, trackType: string, description: string): InitTrackResult {
     const trackWorkspace = join(this.tracksDir, trackId);
     mkdirSync(this.tracksDir, { recursive: true });
     mkdirSync(trackWorkspace, { recursive: true });

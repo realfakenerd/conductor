@@ -16,6 +16,14 @@ export interface TrackMetadata {
   description?: string;
 }
 
+export interface InitTrackResult {
+  track_id: string;
+  workspace: string;
+  metadata_file: string;
+  registry_file: string;
+  status: TrackStatus;
+}
+
 export interface TrackInfo {
   track_id: string;
   title: string;
